@@ -1,7 +1,7 @@
 # Skills per project
 
-`qol-mini skills <command> [names…] [project]`. The skills are the directories of
-`packages/qol-mini/skills/`, shipped in the package.
+`qol-mini skills <command> [names…] [project]`. The package ships native
+templates from `packages/qol-mini/skills/` and an index of third-party documents.
 
 ## Scope
 
@@ -17,8 +17,11 @@
 |---|---|
 | `install <names…>` | renders each skill and writes it; a skill already installed is updated |
 | `install` | on a console: a picker; otherwise every installed skill |
-| `update [names…]` | merges the shipped version into the installed one |
-| `list`, alias `ls` | shipped skills and their status, plus directories written by hand |
+| `update [names…]` | merges native templates or replaces clean third-party copies |
+| `update --fleet ./one ./two` | updates managed skills in each named project, in order; stops on the first error, earlier writes stand |
+| `list`, alias `ls` | native and third-party skills and their status, plus directories written by hand |
+| `catalog [sync]` | shows approvals; `sync` fetches the central catalog |
+| `outdated [projects…]` | compares installed and approved revisions, exit 1 if different or unavailable; `--upstream` adds GitHub head differences without changing the exit status |
 | `check` | one status per installed skill, and an exit code |
 | `remove <names…>`, alias `rm` | deletes the directory, the lock entry and the secrets |
 
@@ -28,11 +31,62 @@
 | `--conflict inline\|rej\|ours\|theirs` | an edited file on update. `inline`: merge, conflict markers. `rej`: keep yours, write the shipped one beside it as `<file>.qm-rej`. `ours`: keep yours. `theirs`: same as `--replace` |
 | `-y` | no prompt; a missing answer is an error |
 | `--dry-run` | preview, write nothing |
-| `--json` | `list` as JSON |
+| `--json` | `list`, `catalog` and `outdated` as JSON |
 | `--frozen` | `check` also re-renders the template and compares it to the lock |
 | `--cwd <dir>` | the directory a relative project, or the git root lookup, starts from |
 
 Without a console, nothing is asked.
+
+## Third-party catalog
+
+```sh
+qol-mini skills catalog sync --dry-run
+qol-mini skills catalog sync
+qol-mini skills install brand-guidelines ./one
+qol-mini skills outdated ./one ./two --upstream --json
+qol-mini skills update --fleet ./one ./two --dry-run
+qol-mini skills update --fleet ./one ./two
+qol-mini skills check ./one --frozen
+```
+
+`catalog` reads the newer of the bundled index and the user cache. `sync`
+reads `catalog.json` from `ltruchot/qol-mini-4-ai-tui` on `main`, checks the
+schema and increasing revision, and replaces the cache atomically. No project
+changes. No npm release is needed for an approval. A failed sync leaves the
+last index usable. `QOL_MINI_CATALOG` selects a trusted local file instead;
+`QOL_MINI_BANK` alone disables the catalog. Neither override allows sync.
+
+The approved source is a public GitHub directory at a full commit SHA.
+`install` and `update` verify SHA-256 for each downloaded or cached file
+and the normalized tree before writing. They copy the license and keep
+placeholders literal. A source change requires removal first. Local edits
+block updates unless `--replace` is explicit. `--dry-run` can download for
+verification but writes neither project nor template cache. Commit the lock
+and skill together. To roll back, restore both from the same Git commit.
+
+`list` and `check` stay offline. `check --frozen` accepts a known historical
+commit and tree while checking disk against the lock. An unknown revision
+needs a catalog sync or manual review. `outdated` compares commit IDs for
+third-party skills and template hashes for native ones. Only `--upstream`
+queries GitHub for the newest commit affecting each managed skill directory.
+Upstream is informational: only an approved revision can be installed.
+
+### Maintaining approvals
+
+`catalog.json` is the review boundary. Review the upstream source, license
+and instructions. Each pin lists the exact paths, raw SHA-256 digests and
+the kit's `hashTree` value. Only plain UTF-8 Markdown and text, including
+the license, are accepted. Limits: 100 files, 1 MiB per file, 8 MiB total.
+No executable files, symlinks, submodules, native manifests or inline command
+expansion. This is a format check, not a judgment about the instructions.
+
+`vpx scripts/catalog.ts` previews proposals. Add `--write` to update the
+index. The daily `catalog.yml` job proposes the newest path commit at least
+72 hours old by GitHub commit time, requires forward ancestry, and keeps
+the previous commit and tree in `history`. A license change stops the job.
+Review the linked comparison before merging. GitHub Actions needs permission
+to create pull requests. The job updates only `automation/skill-catalog`.
+See [ADR 0012](adr/0012-third-party-skills-are-versioned-dependencies.md).
 
 ## Placeholders
 

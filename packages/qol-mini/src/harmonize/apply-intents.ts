@@ -5,11 +5,10 @@ import { saveSlot } from "./backup.ts";
 import { bridgeOrLink, bridge } from "./apply-bridge.ts";
 import type { Intent } from "./plan-types.ts";
 import { rootJoin } from "./write.ts";
+import { applyEdit } from "./apply-edit.ts";
 
 export type Slots = { next: number };
 
-// Run the rule moves in order, recording what undo replays backwards; a
-// removal or a write keeps what it replaces
 export async function runIntents(
   root: string,
   intents: Intent[],
@@ -19,7 +18,8 @@ export async function runIntents(
   const warnings: string[] = [];
   for (const intent of intents) {
     const file = rootJoin(root, intent.path);
-    if (intent.op === "mv") {
+    if (intent.op === "edit") ops.push(await applyEdit(root, intent, slots));
+    else if (intent.op === "mv") {
       await rename(file, rootJoin(root, intent.to ?? ""));
       ops.push({ op: "mv", path: intent.path, to: intent.to });
     } else if (intent.op === "unlink") ops.push(...(await remove(root, file, intent.path, slots)));

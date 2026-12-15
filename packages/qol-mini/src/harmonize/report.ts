@@ -12,6 +12,8 @@ export function report(p: Plan): string[] {
 }
 
 const intentLine = (intent: Plan["intents"][number]): string => {
+  if (intent.op === "edit")
+    return `${intent.before === undefined ? "create" : "edit"} ${intent.path}`;
   if (intent.op === "mv") return `mv ${intent.path} -> ${intent.to}`;
   if (intent.op === "symlink") return `symlink ${intent.path} -> ${intent.to}`;
   if (intent.op === "write")
@@ -26,7 +28,7 @@ export function jsonOf(p: Plan): Record<string, unknown> {
   return {
     from: p.from,
     rules: { mode: p.rulesMode, state: p.state },
-    intents: p.intents,
+    intents: p.intents.map(({ op, path, to }) => ({ op, path, to })),
     files: p.files.map((f) => ({ kind: f.kind, path: f.rel, sources: f.sources, mine: f.mine })),
     warnings: p.warnings,
     notes: p.notes,

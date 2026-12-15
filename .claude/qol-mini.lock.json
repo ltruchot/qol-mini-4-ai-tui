@@ -30,6 +30,46 @@
       "source": "qol-mini",
       "sourceType": "local",
       "templateHash": "bfc75381a96810281248292f5caae469927abba22c5cf18213bc1957eb0d4698"
+    },
+    "qa-pr": {
+      "answers": {
+        "DEFAULT_BRANCH": "main",
+        "GITHUB_REPO": "ltruchot/qol-mini-4-ai-tui",
+        "PROD_URL": "https://www.npmjs.com/package/qol-mini"
+      },
+      "files": {
+        "SKILL.md": "3b3a1d9cfa9daf159a99b60560eb599fcdde3b095ae5a83956af3d61765f27c2",
+        "references/checklist.md": "dec6137d1b5f6035949a0ed995ff0ca107d0e61fd72bb3c3ebcac61d15977991"
+      },
+      "path": ".claude/skills/qa-pr",
+      "ref": "0.9.0",
+      "renderedHash": "2a67bfd196fbbb90145fba7428e925da794a085442acc1b049db5956d1ab8a7b",
+      "secrets": [],
+      "sha": "local:54e3376c0daca601d3cc7236fdd7071802ad6a9b7840b982e5a970993bb6cae8",
+      "skillPath": "skills/qa-pr",
+      "source": "qol-mini",
+      "sourceType": "local",
+      "templateHash": "0133fc0eabe1a3dc73389e09920e924c9188d002ca372d324bdb932150145b87"
+    },
+    "vp": {
+      "answers": {
+        "APP_DIR": "packages/qol-mini",
+        "DEV_PORT": "5173"
+      },
+      "files": {
+        "SKILL.md": "1a930b3f8357f055ded99b279ae3c0185eae94aa55b41690601d8a2339ff16dd",
+        "references/editor.md": "f36d2bab6581749b7fdf1699bfa7a0837c479ef9685f92ea593e1ef2482c882a",
+        "references/traps.md": "4645a61a03e6a65ff6dd70a65841005d923cb18a31b22fe79d61c13d3668036b"
+      },
+      "path": ".claude/skills/vp",
+      "ref": "0.8.0",
+      "renderedHash": "935d5c138d05727d0863a2f5d99c3db773fba1b1174c12e18c5cf3451d4025f3",
+      "secrets": [],
+      "sha": "local:54e3376c0daca601d3cc7236fdd7071802ad6a9b7840b982e5a970993bb6cae8",
+      "skillPath": "skills/vp",
+      "source": "qol-mini",
+      "sourceType": "local",
+      "templateHash": "a44e343ea2ca42bb10eb3fdeab73cadb525aff298ac141465d1e5e22c6f62e43"
     }
   },
   "version": 1

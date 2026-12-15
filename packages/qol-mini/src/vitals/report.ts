@@ -6,6 +6,7 @@ import { runGate } from "./wasi.ts";
 // What a gate prints under --json. The gate judges; this only reads it.
 const Finding = z.object({
   probe: z.string(),
+  verdict: z.string().optional(),
   scope: z.enum(["repository", "user"]),
   command: z.array(z.string()).nullable(),
 });

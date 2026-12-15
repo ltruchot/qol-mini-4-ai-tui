@@ -23,7 +23,9 @@ export const Artifact = z.object({
 
 // Executed moves in order; undo replays them backwards
 export const UndoOp = z.object({
-  op: z.enum(["mv", "write", "unlink", "symlink", "rmsym"]),
+  op: z.enum(["mv", "write", "unlink", "symlink", "rmsym", "edit"]),
+  hash: z.string().regex(SHA256).optional(),
+  mode: z.number().int().optional(),
   path: z.string().min(1),
   from: z.string().optional(),
   to: z.string().optional(),
@@ -34,6 +36,7 @@ export const Harmony = z.object({
   version: z.literal(1),
   from: Side,
   rules: RuleMode,
+  references: z.boolean().optional(),
   artifacts: z.record(z.string(), Artifact),
   ops: z.array(UndoOp),
 });

@@ -9,8 +9,13 @@ both agents. One install wires both agents.
 |---|---|---|
 | `qol-mini install` | global | hooks, status line, sounds, tab marker, the kaizen review before `/compact`, the OpenCode plugin |
 | `qol-mini skills install qa-pr ./my-project` | project | renders shipped skills into `.claude/skills/`, read by both agents; merges local edits on update |
+| `qol-mini skills catalog sync` | user cache | refreshes approved third-party document revisions |
+| `qol-mini skills outdated ./one ./two --upstream` | projects | compares installed, approved and upstream revisions |
+| `qol-mini skills update --fleet ./one ./two --dry-run` | projects | previews updates to managed skills |
 | `qol-mini vitals ./my-project` | repo | audits the rules file and the skills as each agent loads them; reads only, exit 1 when a probe fails; `--fix` runs the `qol-mini` commands the findings name |
 | `qol-mini harmonize ./my-project` | repo | converts rules (`AGENTS.md`), permissions, commands, agents and MCP between the two agents |
+| `qol-mini harmonize ./my-project --references --dry-run` | repo | previews root rules reference repairs in Markdown and comments |
+| `qol-mini harmonize ./my-project --extract 2-4,7 --reflow --dry-run` | repo | previews moving selected sections to `AGENTS.reference.md` and splitting long bullets |
 
 ```bash
 pnpm dlx qol-mini install

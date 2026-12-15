@@ -13,6 +13,9 @@ export type HOpts = {
   // raw flag values, validated by optsOf
   from?: unknown;
   rules?: unknown;
+  extract?: string | number;
+  references?: boolean;
+  reflow?: boolean;
   only?: unknown;
 };
 

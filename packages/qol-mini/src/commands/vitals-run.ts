@@ -6,6 +6,7 @@ import { guestView } from "../vitals/guest.ts";
 import { captureAll, commands, decode, type Target } from "../vitals/report.ts";
 import { runGate } from "../vitals/wasi.ts";
 import { runFix } from "./vitals-fix.ts";
+import { reviewHint } from "./vitals-review.ts";
 
 type Opts = { repoOnly?: boolean; json?: boolean; fix?: boolean; dryRun?: boolean };
 
@@ -40,6 +41,8 @@ export async function runVitals(args: string[], opts: Opts): Promise<number> {
     print([`[${reports.join(",")}]`]);
     return worst;
   }
-  const ok = await runFix(commands(reports.map(decode)), repo, opts.dryRun === true);
+  const parsed = reports.map(decode);
+  reviewHint(parsed);
+  const ok = await runFix(commands(parsed), repo, opts.dryRun === true);
   return Math.max(await text(target), ok ? 0 : 1);
 }

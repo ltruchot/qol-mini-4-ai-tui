@@ -1,0 +1,48 @@
+name: Third-party skill proposals
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: catalog-proposal
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76
+        with:
+          cache: false
+      - run: vp install --frozen-lockfile
+      - run: vpx scripts/catalog.ts --write > "$RUNNER_TEMP/catalog-changes"
+      - run: vp -C packages/qol-mini test catalog
+      - name: Open or refresh the catalog proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- catalog.json && exit 0
+          branch=automation/skill-catalog
+          gh auth setup-git
+          if git ls-remote --exit-code origin "refs/heads/$branch"; then
+            git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+            git diff --quiet "origin/$branch" -- catalog.json && exit 0
+          fi
+          git switch -c "$branch"
+          git add -- catalog.json
+          git -c user.name=github-actions -c user.email="github-actions@${GITHUB_SERVER_URL#https://}" \
+            commit -m 'Refresh pinned skill revisions after the 72-hour cooldown'
+          git push --force-with-lease origin "$branch"
+          title='Review third-party skill updates'
+          if gh pr view "$branch" --json state --jq .state | grep -qx OPEN; then
+            gh pr edit "$branch" --body-file "$RUNNER_TEMP/catalog-changes"
+          else
+            gh pr create --head "$branch" --base main --title "$title" \
+              --body-file "$RUNNER_TEMP/catalog-changes"
+          fi

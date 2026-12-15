@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "revision": 1,
+  "skills": [
+    {
+      "name": "brand-guidelines",
+      "repository": "anthropics/skills",
+      "directory": "skills/brand-guidelines",
+      "sha": "b9e19e6f44773509fbdd7001d77ff41a49a486c1",
+      "license": "Apache-2.0",
+      "notice": "LICENSE.txt",
+      "tree": "27cfbd674aeec838b8785cea99030f1a96264711677adffa7db73d134e7c8c5d",
+      "files": {
+        "LICENSE.txt": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
+        "SKILL.md": "1120b3769e2985cefb3d25be981b1f914abeba57ae079b83c20c666c164fa9fe"
+      }
+    }
+  ]
+}

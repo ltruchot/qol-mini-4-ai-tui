@@ -173,6 +173,8 @@ Targets Claude Code 2.1.277+ and OpenCode 2.1+.
 qol-mini harmonize /path/to/my-project        # plan, show, write
 qol-mini harmonize /path/to/my-project --dry-run
 qol-mini harmonize /path/to/my-project --only rules   # one slice first
+qol-mini harmonize /path/to/my-project --references --dry-run
+qol-mini harmonize /path/to/my-project --extract 2-4,7 --reflow --dry-run
 qol-mini harmonize check /path/to/my-project  # exit 0 in sync, 1 update, 2 drift
 qol-mini harmonize undo /path/to/my-project --dry-run
 qol-mini harmonize scan ~/workspace          # list repos, write nothing
@@ -193,6 +195,9 @@ qol-mini harmonize scan ~/workspace          # list repos, write nothing
 |---|---|
 | `--from claude\|opencode\|auto` | the source of truth: detected on the first run, kept after; `auto` detects again |
 | `--rules pure\|bridge\|symlink` | what CLAUDE.md becomes: gone (default), `@AGENTS.md`, or a symlink; kept on a re-run |
+| `--references` | repair root `CLAUDE.md` references in Markdown and comment lines; automatic on migration to `pure` |
+| `--extract 2-4,7` | move selected `##` sections by position to `AGENTS.reference.md`, keep the headings and links in `AGENTS.md` |
+| `--reflow` | split long top-level rule bullets at sentence boundaries |
 | `--only rules,perm,mcp,commands,agents` | convert these slices only; a later run completes the rest |
 | `--replace` | settle a CLAUDE.md/AGENTS.md conflict, overwrite a generated file edited by hand, override a stricter legacy permission |
 | Existing config | `opencode.json(c)`, `settings.json`, `.mcp.json` are patched in place: comments, key order and indent kept |
@@ -341,6 +346,12 @@ qol-mini skills list ./my-project             # alias: ls
 qol-mini skills check ./my-project            # exit 0 ok, 1 update, 2 modified, 3 tampered
 qol-mini skills check --frozen ./my-project   # also re-render the template, compare it to the lock
 qol-mini skills remove qa-pr ./my-project     # alias: rm
+qol-mini skills catalog                       # approved third-party revisions, offline
+qol-mini skills catalog sync --dry-run        # preview the central catalog
+qol-mini skills catalog sync                  # refresh approvals, no project writes
+qol-mini skills install brand-guidelines ./my-project
+qol-mini skills outdated ./one ./two --upstream --json
+qol-mini skills update --fleet ./one ./two --dry-run
 ```
 
 | | |
@@ -349,8 +360,9 @@ qol-mini skills remove qa-pr ./my-project     # alias: rm
 | `--cwd <dir>` | the directory a relative project, or the git root lookup, starts from |
 | `--global` | the Claude Code config dir instead of a project |
 | `{{NAME}}` in a skill | asked once, then read from the lock; `QOL_MINI_ANSWER_<NAME>` answers without a prompt |
-| A file you edited | three-way merge; conflict markers when both sides changed a line; `--conflict rej\|ours\|theirs` |
-| `-y`, `--dry-run`, `--json` | no prompt · preview only · machine output for `list` |
+| A native skill you edited | three-way merge; conflict markers when both sides changed a line; `--conflict rej\|ours\|theirs` |
+| [Third-party documents](docs/skills.md#third-party-catalog) | GitHub commit, license, checksums; local changes block replacement unless `--replace` |
+| `-y`, `--dry-run`, `--json` | no prompt · preview only · machine output for `list`, `catalog`, `outdated` |
 | Commit | `.claude/skills/` and `.claude/qol-mini.lock.json` |
 | Never commit | `.claude/qol-mini.local.json`: secret answers, gitignored by the installer |
 

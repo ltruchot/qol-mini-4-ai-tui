@@ -35,6 +35,7 @@ export async function applyUpdate(ctx: Ctx, input: UpdateInput): Promise<boolean
     }
     if (!(await confirmOrYes(`Apply to ${skillDir(ctx.p, name)}?`, ctx.yes))) return false;
   }
+  if (ctx.dryRun) return false;
   await snapshot(ctx.p, name);
   const applied = await swapDir(skillDir(ctx.p, name), (work) => applyPlan(work, planned.plan));
   await putTemplate(skill.templateHash, skill.files);

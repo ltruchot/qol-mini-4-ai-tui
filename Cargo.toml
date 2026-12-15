@@ -19,7 +19,7 @@ publish = false
 clap = { version = "=4.6.7", features = ["derive"] }
 globset = "=0.4.21"
 ignore = "=0.4.34"
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"
 thiserror = "=2.0.21"
 # Dev dependencies
 assert_cmd = "=2.2.2"

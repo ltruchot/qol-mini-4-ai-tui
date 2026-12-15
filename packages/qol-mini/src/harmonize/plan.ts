@@ -7,11 +7,10 @@ import { configs, markdowns, type Ctx } from "./plan-parts.ts";
 import { readConfigs } from "./plan-shared.ts";
 import type { Plan, PlanOpts } from "./plan-types.ts";
 import { planRules } from "./slice-rules.ts";
+import { planEdits } from "./plan-edits.ts";
 
 export type { PlanOpts } from "./plan-types.ts";
 
-// One pass over the repo: detect the sides, plan the rule moves, convert what
-// the source of truth holds, keep what `--only` selects. Nothing is written.
 export async function plan(
   root: string,
   opts: PlanOpts,
@@ -22,8 +21,6 @@ export async function plan(
   const on = selector(opts.only);
   const from = sideOf(opts, harmony, det);
   const c: Ctx = { from, lay, det, prev: harmony?.artifacts ?? {}, replace: opts.replace, on };
-  // A re-run keeps the recorded mode unless `--rules` names another; rules
-  // left out of `--only` keep it whatever the flag: nothing moved
   const recorded = harmony?.rules ?? "pure";
   const mode = on("rules") ? (opts.rules ?? recorded) : recorded;
   const rules = on("rules")
@@ -34,6 +31,9 @@ export async function plan(
   const mds = await markdowns(c);
   const settings = reads.settings.state === "ok" ? reads.settings.data : undefined;
   const notes = notesFor(det, from, mode, settings, rules.intents);
+  const pure = on("rules") && mode === "pure" && det.state !== "none";
+  const refs = harmony?.references === true || rules.intents.length > 0;
+  if (rules.conflict === null) await planEdits(root, pure, rules.intents, opts, notes.notes, refs);
   const warnings = [...cfg.warnings, ...mds.warnings, ...notes.warnings];
   return {
     from,

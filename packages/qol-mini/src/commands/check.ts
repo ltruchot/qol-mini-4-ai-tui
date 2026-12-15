@@ -44,7 +44,7 @@ export async function runCheck(project: string | undefined, opts: Opts): Promise
 export function register(cli: CAC): void {
   cli
     .command("check [project]", "Report skill status, exit code for CI")
-    .option("--frozen", "Also verify the lock against the shipped template")
+    .option("--frozen", "Verify locks offline against shipped templates and approved pins")
     .option("--global", "Act on the Claude Code config dir")
     .action(runCheck);
 }

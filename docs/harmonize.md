@@ -97,6 +97,36 @@ files that differ otherwise are a conflict: nothing is written until
 `--replace` says which side wins, `--from claude` keeps `CLAUDE.md`, `--from
 opencode` keeps `AGENTS.md`.
 
+## References and rule length
+
+Migration to `pure` updates references to the root `CLAUDE.md` in the rules
+and in Git-tracked Markdown and full-line comments. For a repo already in
+`pure` mode, start the pass with `--references`. Preview the affected paths:
+
+```sh
+qol-mini harmonize run . --references --dry-run
+qol-mini harmonize . --extract 2-4,7 --reflow --dry-run
+```
+
+The pass treats bare names as root references in prose, resolves `./` and
+`../` relative to the document, and skips fenced commands, URLs, hidden
+paths, nested `CLAUDE.md` scopes, symlinks, binary files and files over
+4 MiB. Without Git, discovery covers root Markdown files. A bare name in a
+directory listing inside a code fence counts as a reference. Review the
+plan in repositories that document the filename itself.
+
+`--extract` counts `##` headings from 1, outside fenced code. Pick the
+reference sections, keeping instructions needed every session in `AGENTS.md`.
+The original headings stay with links to `AGENTS.reference.md`. An existing
+destination or an invalid range stops the run before writes. `--reflow`
+splits top-level `- ` bullets longer than 400 characters at sentence breaks.
+Both options include the reference pass. `vitals --fix` never selects sections
+or rewrites instructions based on a length warning.
+
+`check` reports new stale references as `update` after a recorded migration
+or repair. `undo` checks the edited files and their backups before replaying
+any moves. Later edits block this replay unless `--replace` is explicit.
+
 ## The lock
 
 `.claude/qol-mini.lock.json` gains a `harmonize` section: the direction, the

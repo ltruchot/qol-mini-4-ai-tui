@@ -58,7 +58,8 @@ Sources are under `packages/qol-mini/src/`.
 | `qol-mini install` | global scope: copies the hook bundles, merges `settings.json`, delivers the OpenCode target (`kit/install.ts`, `opencode/`) |
 | `qol-mini uninstall` | removes what `install` added, from both targets (`kit/uninstall.ts`) |
 | `qol-mini vscode` | sets the editor (`kit/vscode.ts`) |
-| `qol-mini skills install\|update\|list\|check\|remove` | project scope, or `--global` |
+| `qol-mini skills install\|update\|list\|check\|remove` | project scope, or `--global`; `update --fleet` takes explicit project paths |
+| `qol-mini skills catalog [sync]`, `skills outdated [--upstream]` | approved third-party revisions, installed revisions and upstream commits |
 | `qol-mini harmonize <project>\|check\|undo\|scan` | repo scope, both agents: one command converts, `check` exits for CI, `undo` restores, `scan` lists repos under named roots |
 | `qol-mini vitals [agents-md\|skills] [project] [--repo-only] [--json] [--fix [--dry-run]]` | repo scope, both agents: every gate or the named one; exit 0, 1 a probe failed, 2 unreadable; read-only, except `--fix`, which runs the commands the findings name |
 | `qol-mini kaizen release` | writes the `/compact` release token for the current directory, as the hook's `--release` does (`commands/kaizen-cli.ts`) |
@@ -97,6 +98,9 @@ points to the file to read.
 
 - One bank: `packages/qol-mini/skills/`, shipped in the package. `QOL_MINI_BANK`
   points the CLI at another directory; the tests use it.
+- Third-party documents belong in `catalog.json`, never in the native bank.
+  Read ADR 0012 and `docs/skills.md`. Only `skills catalog sync` refreshes
+  approvals. Never fetch a URL from a project lock. `check --frozen` is offline.
 - A skill declares its `{{NAME}}` placeholders in `qol-mini.yaml`. Only declared
   names are substituted.
 - `RELEASE_COMMAND` and `QOL_MINI_VERSION` are computed, never asked
@@ -107,8 +111,9 @@ points to the file to read.
   path (ADR 0011).
 - The lock, `.claude/qol-mini.lock.json`, is the managed set: a skill directory
   absent from it is never touched without `--replace`.
-- `install` on a managed skill is an update: three-way merge of the installed
-  template, the disk and the shipped template. `--replace` takes the shipped side.
+- `install` on a managed skill is an update. Native skills merge the installed
+  template, disk and shipped template. Third-party trees replace a clean copy
+  as a unit. `--replace` takes the approved side.
 - An argument holding a path separator, or `.`, is the project; every other
   argument must be a kebab-case skill name.
 - Writes go to `<project>/.claude` and `~/.cache/qol-mini`, nowhere else.

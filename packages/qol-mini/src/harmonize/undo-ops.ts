@@ -9,7 +9,8 @@ import { linkOrWarn, withSlot } from "./undo-slot.ts";
 export async function undoOp(root: string, op: UndoOp, warnings: string[]): Promise<void> {
   const file = rootJoin(root, op.path);
   if (op.op === "mv") await rename(rootJoin(root, op.to ?? ""), file);
-  else if (op.op === "write") await withSlot(root, op, file, () => prune(file, root));
+  else if (op.op === "write" || op.op === "edit")
+    await withSlot(root, op, file, () => prune(file, root));
   else if (op.op === "unlink") await withSlot(root, op, file, () => Promise.resolve());
   else if (op.op === "symlink") await prune(file, root);
   else await linkOrWarn(op.to ?? "AGENTS.md", file, warnings);

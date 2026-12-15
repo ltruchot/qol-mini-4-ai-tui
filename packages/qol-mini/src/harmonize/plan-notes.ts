@@ -19,7 +19,7 @@ export function notesFor(
     notes.push(`rules: ${det.merged.note}`);
   if (det.markers.cc.skills.length > 0)
     notes.push(
-      `skills: OpenCode discovers ${det.markers.cc.skills.join(", ")} from .claude/skills`,
+      `project skills in .claude/skills: ${det.markers.cc.skills.join(", ")}; a global copy may take precedence`,
     );
   for (const event of det.hooks)
     if (from === "claude") notes.push(`hook ${event} -> ${hookTarget(event)}`);

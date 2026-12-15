@@ -16,7 +16,7 @@ export async function withSlot(
     await fresh();
     return;
   }
-  await put(file, await loadSlot(root, op.slot));
+  await put(file, await loadSlot(root, op.slot), op.mode);
 }
 
 // A generated file: created by us disappears, replaced by us comes back, one

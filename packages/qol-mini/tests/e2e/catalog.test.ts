@@ -1,0 +1,31 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { expect, test, vi } from "vite-plus/test";
+import { fixture } from "../helpers/catalog.ts";
+import { serve, stub } from "../helpers/catalog-fetch.ts";
+import { readLockFile } from "../helpers/json.ts";
+import { cleanup } from "../helpers/tmp.ts";
+
+test("catalog installs once, pins the license and checks older approvals offline", async () => {
+  const { dir, run, approve, initial, next } = await fixture();
+  const fetcher = vi.fn<ReturnType<typeof serve>>(serve(initial.files));
+  stub(fetcher);
+  expect((await run("list", "--json")).out).toContain("github:example/skills");
+  expect(fetcher).not.toHaveBeenCalled();
+  expect((await run("install", "style")).code).toBe(0);
+  const skill = join(dir, ".claude/skills/style");
+  expect(await readFile(join(skill, "LICENSE"), "utf8")).toBe("MIT license");
+  expect(await readFile(join(skill, "SKILL.md"), "utf8")).toBe(initial.text);
+  const lock = await readLockFile(join(dir, ".claude/qol-mini.lock.json"));
+  expect(lock.skills["style"]).toMatchObject({ sourceType: "github", sha: initial.pin.sha });
+  await approve(next.pin);
+  expect((await run("check")).code).toBe(1);
+  expect((await run("check", "--frozen")).code).toBe(0);
+  expect((await run("outdated", "--json")).out).toContain(next.pin.sha);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  await writeFile(join(skill, "SKILL.md"), "local");
+  expect((await run("update")).code).toBe(1);
+  expect(await readFile(join(skill, "SKILL.md"), "utf8")).toBe("local");
+  expect((await run("check", "--frozen")).code).toBe(2);
+  await cleanup(dir);
+});

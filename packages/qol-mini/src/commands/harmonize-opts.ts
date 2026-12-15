@@ -25,6 +25,9 @@ function slices(value: unknown): Slice[] {
 
 export function optsOf(opts: HOpts): PlanOpts {
   return {
+    reflow: opts.reflow === true,
+    references: opts.references === true,
+    ...(opts.extract === undefined ? {} : { extract: String(opts.extract) }),
     ...(opts.from === undefined ? {} : { from: oneOf("from", opts.from, FROM) }),
     ...(opts.rules === undefined ? {} : { rules: oneOf("rules", opts.rules, RuleMode.options) }),
     ...(opts.only === undefined ? {} : { only: slices(opts.only) }),

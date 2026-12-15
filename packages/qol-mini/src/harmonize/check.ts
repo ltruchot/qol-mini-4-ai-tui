@@ -8,11 +8,11 @@ import { layout } from "./layout.ts";
 import { rulesStatus } from "./check-rules.ts";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { planEdits } from "./plan-edits.ts";
+import type { Intent } from "./plan-types.ts";
 
 export type Row = { path: string; status: Status };
 
-// The rules verdict is a layout question, not a hash: AGENTS.md stays the
-// user's file. Generated files are checked by hash, their sources by hash.
 export async function checkHarmony(
   root: string,
   harmony: Harmony,
@@ -21,6 +21,10 @@ export async function checkHarmony(
   const det = await detect(lay, root);
   const rules = rulesStatus(det.state, harmony.rules, harmony.ops.length > 0);
   const rows: Row[] = [{ path: "rules", status: rules }];
+  const edits: Intent[] = [];
+  if (det.state === "pure" && harmony.rules === "pure" && harmony.references === true)
+    await planEdits(root, true, edits, {}, [], true);
+  for (const { path } of edits) rows.push({ path: `${path} (references)`, status: "update" });
   for (const [key, art] of Object.entries(harmony.artifacts)) {
     const file = join(root, key);
     if (!(await exists(file))) {

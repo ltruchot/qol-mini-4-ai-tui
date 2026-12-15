@@ -6,7 +6,7 @@ const opLine = (op: UndoOp): string => {
   if (op.op === "rmsym") return `symlink ${op.path} -> ${op.to ?? "AGENTS.md"}`;
   if (op.op === "symlink") return `rm ${op.path}`;
   if (op.slot !== undefined) return `restore ${op.path} from backup`;
-  return op.op === "write" ? `rm ${op.path}` : `leave ${op.path} absent`;
+  return op.op === "write" || op.op === "edit" ? `rm ${op.path}` : `leave ${op.path} absent`;
 };
 
 export const stepLine = (step: Step): string => {

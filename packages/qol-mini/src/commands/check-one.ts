@@ -12,6 +12,7 @@ import { knownAnswers } from "./answers-known.ts";
 import { builtinAnswers } from "./builtins.ts";
 import { type Bank, findSkill } from "./banks.ts";
 import type { Ctx } from "./context.ts";
+import { externalStatus } from "../catalog/status.ts";
 
 // Statuses for one managed skill, tamper check under --frozen
 export async function checkOne(
@@ -21,6 +22,11 @@ export async function checkOne(
   entry: LockEntry,
   frozen: boolean,
 ): Promise<Status[]> {
+  if (!ctx.p.global && (await exists(join(configDir(), "skills", name))))
+    warn(`${join(configDir(), "skills", name)} shadows the project skill`);
+  const pin = bank.pins.get(name);
+  if (entry.sourceType === "github" || pin !== undefined)
+    return externalStatus(pin, entry, await readSkillDisk(ctx.p, name), frozen);
   const skill = findSkill(bank, name)?.skill;
   let frozenRenderedHash: string | undefined;
   if (frozen && skill !== undefined && skill.templateHash === entry.templateHash) {
@@ -37,7 +43,5 @@ export async function checkOne(
     frozenRenderedHash,
   });
   if (frozen && frozenRenderedHash === undefined) statuses.push("unverified");
-  if (!ctx.p.global && (await exists(join(configDir(), "skills", name))))
-    warn(`${join(configDir(), "skills", name)} shadows the project skill`);
   return statuses.filter((s, _i, all) => s !== "ok" || all.length === 1);
 }

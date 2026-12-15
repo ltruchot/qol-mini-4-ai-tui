@@ -27,6 +27,7 @@ export async function apply(
     version: 1,
     from: p.from,
     rules: p.rulesMode,
+    references: prev?.references === true || (p.rulesMode === "pure" && p.intents.length > 0),
     artifacts,
     ops: [...(prev?.ops ?? []), ...intents.ops],
   };

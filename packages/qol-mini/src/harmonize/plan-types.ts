@@ -1,12 +1,11 @@
 import type { ArtifactKind, Side, RuleMode } from "../core/schema/harmony.ts";
 import type { RulesState } from "../core/harmonize/rules.ts";
 
-// A rule move the plan wants: `mv` renames, `unlink` removes whatever sits at
-// `path` (apply records whether it was a symlink), `symlink` links path -> to,
-// `write` lays down the `@AGENTS.md` bridge.
-// `write` with no `content` lays down the bridge; with it, the merged rules
+// `write` creates the bridge or merged rules. `edit` changes a user file
+// with the expected hash, or creates one exclusively when `before` is absent.
 export type Intent = {
-  op: "mv" | "unlink" | "symlink" | "write";
+  op: "mv" | "unlink" | "symlink" | "write" | "edit";
+  before?: string;
   path: string;
   to?: string;
   content?: string;
@@ -41,6 +40,9 @@ export type Slice = (typeof SLICES)[number];
 // Validated options: `auto` detects the source of truth again, no `only`
 // selects every slice
 export type PlanOpts = {
+  reflow?: boolean;
+  references?: boolean;
+  extract?: string;
   from?: Side | "auto" | undefined;
   rules?: RuleMode | undefined;
   replace: boolean;
