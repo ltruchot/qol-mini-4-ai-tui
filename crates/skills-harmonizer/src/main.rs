@@ -8,6 +8,7 @@
 use serde_json::Value;
 use std::{io, path::PathBuf, process::ExitCode};
 
+mod consumers;
 mod content;
 mod disk;
 mod harmony;

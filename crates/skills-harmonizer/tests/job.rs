@@ -109,6 +109,40 @@ fn plan(root: &Path) -> Value {
 }
 
 #[test]
+fn tooling_conflicts_block_stale_plans_and_reappear_after_migration() {
+    let tmp = tempdir().unwrap();
+    let root = tmp.path();
+    put(root, C, "demo", "local");
+    let request = json!({"job":"apply","ops":plan(root)["intents"]});
+    let make = root.join("Makefile");
+    fs::write(&make, "# .claude/skills\nlint: ; lint .claude/skills\n").unwrap();
+    fs::create_dir(root.join("scripts")).unwrap();
+    fs::write(root.join("scripts/check"), r"lint .claude\skills\demo").unwrap();
+    let blocked = plan(root);
+    assert_eq!(blocked, plan(root));
+    let conflicts = blocked["conflicts"].as_array().unwrap();
+    assert_eq!(conflicts.len(), 2);
+    assert!(conflicts[0].as_str().unwrap().starts_with("Makefile:2:"));
+    job(root, &request, false);
+    assert!(!root.join(A).exists());
+    fs::write(
+        &make,
+        "lint: ; lint .agents/skills ~/.claude/skills $HOME/.claude/skills",
+    )
+    .unwrap();
+    fs::write(root.join("scripts/check"), "lint .claude/skills-extra").unwrap();
+    fs::write(
+        root.join(".prettierignore"),
+        ".claude/skills/demo/**\n.agents/skills/demo/**",
+    )
+    .unwrap();
+    assert_eq!(plan(root)["conflicts"], json!([]));
+    job(root, &request, true);
+    fs::write(&make, "lint .claude/skills .agents/skills/demo").unwrap();
+    assert_eq!(plan(root)["conflicts"].as_array().unwrap().len(), 1);
+}
+
+#[test]
 fn sorted_plan_is_idempotent_and_reversible() {
     let tmp = tempdir().unwrap();
     let root = tmp.path();

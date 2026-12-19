@@ -7,23 +7,48 @@
         "op": "mv",
         "path": "CLAUDE.md",
         "to": "AGENTS.md"
+      },
+      {
+        "from": "claude",
+        "op": "share",
+        "path": ".claude/skills/add-gate",
+        "to": ".agents/skills/add-gate"
+      },
+      {
+        "from": "claude",
+        "op": "share",
+        "path": ".claude/skills/kaizen",
+        "to": ".agents/skills/kaizen"
+      },
+      {
+        "from": "claude",
+        "op": "share",
+        "path": ".claude/skills/qa-pr",
+        "to": ".agents/skills/qa-pr"
+      },
+      {
+        "from": "claude",
+        "op": "share",
+        "path": ".claude/skills/vp",
+        "to": ".agents/skills/vp"
       }
     ],
+    "references": false,
     "rules": "pure",
     "version": 1
   },
   "skills": {
     "kaizen": {
       "answers": {
-        "QOL_MINI_VERSION": "0.8.0",
-        "RELEASE_COMMAND": "npx qol-mini@0.8.0 kaizen release"
+        "QOL_MINI_VERSION": "0.10.0",
+        "RELEASE_COMMAND": "npx qol-mini@0.10.0 kaizen release"
       },
       "files": {
-        "SKILL.md": "4b5a76f26f705133b048cc73f966041f599c77740efafbffd00e0cb5f992f3fa"
+        "SKILL.md": "772546dbd86c8281291cc8819bd31df4b03d02699a16638b7680266a4f2796e3"
       },
       "path": ".claude/skills/kaizen",
-      "ref": "0.8.0",
-      "renderedHash": "ea31638762640f100e91e427eb74d66ee66479cade632d73065a6d9c614c91e4",
+      "ref": "0.10.0",
+      "renderedHash": "6eb74b3bcbc9f673b3a9e050072961f9384d3270c47258bcc1db7a67c7058361",
       "secrets": [],
       "sha": "local:54e3376c0daca601d3cc7236fdd7071802ad6a9b7840b982e5a970993bb6cae8",
       "skillPath": "skills/kaizen",
@@ -42,7 +67,7 @@
         "references/checklist.md": "dec6137d1b5f6035949a0ed995ff0ca107d0e61fd72bb3c3ebcac61d15977991"
       },
       "path": ".claude/skills/qa-pr",
-      "ref": "0.9.0",
+      "ref": "0.10.0",
       "renderedHash": "2a67bfd196fbbb90145fba7428e925da794a085442acc1b049db5956d1ab8a7b",
       "secrets": [],
       "sha": "local:54e3376c0daca601d3cc7236fdd7071802ad6a9b7840b982e5a970993bb6cae8",
@@ -62,7 +87,7 @@
         "references/traps.md": "4645a61a03e6a65ff6dd70a65841005d923cb18a31b22fe79d61c13d3668036b"
       },
       "path": ".claude/skills/vp",
-      "ref": "0.8.0",
+      "ref": "0.10.0",
       "renderedHash": "935d5c138d05727d0863a2f5d99c3db773fba1b1174c12e18c5cf3451d4025f3",
       "secrets": [],
       "sha": "local:54e3376c0daca601d3cc7236fdd7071802ad6a9b7840b982e5a970993bb6cae8",

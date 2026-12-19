@@ -320,7 +320,7 @@ here:
 
 ```
 cd <primary working directory> \
-  && npx qol-mini@0.8.0 kaizen release
+  && npx qol-mini@0.10.0 kaizen release
 ```
 
 It prints the token it wrote, and the name carries the directory. Read that line

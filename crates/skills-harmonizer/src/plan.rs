@@ -170,5 +170,8 @@ pub(super) fn run(root: &Path, input: &Value) -> io::Result<Value> {
             intents.push(intent);
         }
     }
+    if !intents.is_empty() || disk::info(&root.join(SOURCE))?.is_some() {
+        conflicts.extend(crate::consumers::scan(root)?);
+    }
     Ok(json!({"intents":intents,"notes":notes,"conflicts":conflicts}))
 }

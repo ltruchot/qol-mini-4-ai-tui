@@ -111,6 +111,9 @@ fn commit(
         return Ok(json!([]));
     }
     disk::git_links(root)?;
+    if let Some(reason) = crate::consumers::scan(root)?.into_iter().next() {
+        return Err(io::Error::other(reason));
+    }
     let private = plan::ignored(root)?;
     for (pair, op) in &ops {
         if private.contains(&pair.name) || plan::change(pair)?.as_ref() != Some(*op) {

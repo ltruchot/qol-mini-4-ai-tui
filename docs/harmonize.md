@@ -55,6 +55,15 @@ OpenCode loads its config with: the test suite decodes every generated file.
 | Skills | `.claude/skills/<name>` | `.agents/skills/<name>` | one relative directory symlink per shared skill |
 | Hooks | `hooks` in settings.json | plugin events and hooks | reported with the event or hook a plugin listens to; not converted |
 
+Before sharing skills, `harmonize` checks literal `.claude/skills` paths in
+root build and lint configs and direct files in `.github/workflows`, `.claude/hooks`,
+`.husky`, `.vite-hooks`, `scripts` and `gates`. A conflict names the file and line.
+Target `.agents/skills` in staged globs and lint commands. Exclude only managed
+skills from formatters. Run the lint command with a deliberate error in a local
+skill, then remove the error and check that managed files remain unchanged.
+The scan skips symlinks and does not resolve variables or nested scripts.
+Files over 2 MiB stop the scan. The kit leaves tooling files untouched.
+
 A key, rule or server with no counterpart is named in the output, never
 dropped silently: `allowed-tools` (a per-turn grant OpenCode has no form
 for), `argument-hint`, `permissionMode`, an unmapped model, `${VAR:-default}`
