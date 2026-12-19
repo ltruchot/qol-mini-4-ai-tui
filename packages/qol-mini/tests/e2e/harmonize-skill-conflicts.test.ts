@@ -29,9 +29,9 @@ test("skills alone handle a reverse link and refuse an unrelated target", async 
   expect((await harm(dir, [".", "--only", "skills"])).code).toBe(0);
   expect((await harm(dir, ["check"])).code).toBe(0);
   expect((await harm(dir, ["undo"])).code).toBe(0);
-  expect(await readlink(source)).toBe("../../.claude/skills/a");
+  expect(await readlink(source)).toBe(join("..", "..", ".claude", "skills", "a"));
   await symlink("../../unknown", join(dir, ".claude/skills/b"), "dir");
   expect((await harm(dir, ["."])).code).toBe(1);
-  expect(await readlink(source)).toBe("../../.claude/skills/a");
+  expect(await readlink(source)).toBe(join("..", "..", ".claude", "skills", "a"));
   await cleanup(dir);
 });

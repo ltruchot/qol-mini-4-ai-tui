@@ -65,6 +65,9 @@ pub(super) fn link(target: &str, path: &Path) -> io::Result<()> {
     use std::os::unix::fs::symlink as create;
     #[cfg(windows)]
     use std::os::windows::fs::symlink_dir as create;
+    // Windows resolves a relative reparse target with native separators.
+    #[cfg(windows)]
+    let target = target.replace('/', "\\");
     create(target, path).map_err(|e| io::Error::other(format!("enable directory symlinks: {e}")))
 }
 

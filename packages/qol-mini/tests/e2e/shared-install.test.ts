@@ -12,13 +12,14 @@ test("install, repair, update and remove operate on one project tree", async () 
   const alias = join(dir, ".claude/skills/hello");
   const source = join(dir, ".agents/skills/hello");
   expect((await cli(dir, ["install", "hello"], env)).code).toBe(0);
-  expect(await readlink(alias)).toBe("../../.agents/skills/hello");
+  expect(await readlink(alias)).toBe(join("..", "..", ".agents", "skills", "hello"));
+  expect(existsSync(join(alias, "SKILL.md"))).toBe(true);
   expect(existsSync(join(source, "SKILL.md"))).toBe(true);
   await unlink(alias);
   expect((await cli(dir, ["check", "--frozen"], env)).code).toBe(2);
   expect((await harm(dir, ["."])).code).toBe(0);
   expect((await cli(dir, ["update"], env)).code).toBe(0);
-  expect(await readlink(alias)).toBe("../../.agents/skills/hello");
+  expect(await readlink(alias)).toBe(join("..", "..", ".agents", "skills", "hello"));
   expect((await cli(dir, ["check", "--frozen"], env)).code).toBe(0);
   expect((await cli(dir, ["remove", "hello"], env)).code).toBe(0);
   expect(existsSync(source)).toBe(false);

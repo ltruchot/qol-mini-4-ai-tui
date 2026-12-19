@@ -19,7 +19,7 @@ test("the default run shares both roots, deduplicates, repairs and undoes", asyn
   expect(existsSync(alias("b"))).toBe(false);
   expect((await harm(dir, ["."])).code).toBe(0);
   for (const name of ["a", "b", "c"]) {
-    expect(await readlink(alias(name))).toBe(`../../.agents/skills/${name}`);
+    expect(await readlink(alias(name))).toBe(join("..", "..", ".agents", "skills", name));
     expect(await readFile(join(alias(name), "SKILL.md"), "utf8")).toBe(name);
   }
   expect((await harm(dir, ["."])).out).toContain("already harmonized");

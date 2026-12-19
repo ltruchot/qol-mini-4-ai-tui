@@ -14,7 +14,10 @@ test("sK02 links shared skills and counts each physical skill once", async () =>
   const run = await vitals([...args, "--fix"], { XDG_CACHE_HOME: join(dir, ".cache") });
   expect(run.out).toContain("run: qol-mini harmonize --only skills");
   expect(run.code).toBe(0);
-  expect(await readlink(join(dir, ".claude/skills/demo"))).toBe("../../.agents/skills/demo");
+  expect(await readlink(join(dir, ".claude/skills/demo"))).toBe(
+    join("..", "..", ".agents", "skills", "demo"),
+  );
+  expect(run.out).not.toContain("[warn] SK02");
   expect(run.out).toContain("[pass] SK13 .: 1 skill:");
   expect(run.out).not.toContain("[warn] SK03");
   await cleanup(dir);

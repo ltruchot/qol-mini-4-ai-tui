@@ -1,4 +1,5 @@
 import { readdir } from "node:fs/promises";
+import { sep } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { cli, project, setBank } from "../helpers/cli.ts";
 import { changed, snapshotTree } from "../helpers/snapshot.ts";
@@ -18,7 +19,7 @@ test("skill commands confine writes to project skills, .claude and the cache", a
   setBank(dir, "bank-v2");
   for (const args of [["update"], ["install", "--replace"], ["remove", "hello"]])
     expect((await cli(dir, args, env)).code).toBe(0);
-  const touched = changed(before, await snapshotTree(dir));
+  const touched = changed(before, await snapshotTree(dir)).map((file) => file.split(sep).join("/"));
   expect(touched.length).toBeGreaterThan(0);
   const allowed = (p: string): boolean =>
     p.startsWith(".claude/") || p.startsWith(".agents/skills/");
