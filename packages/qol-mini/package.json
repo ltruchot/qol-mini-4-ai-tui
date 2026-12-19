@@ -1,6 +1,6 @@
 {
   "name": "qol-mini",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Kit for Claude Code and OpenCode: hooks and a status line for every project, skills per project, one repo harmonized and audited for both agents",
   "homepage": "https://github.com/ltruchot/qol-mini-4-ai-tui#readme",
   "bugs": "https://github.com/ltruchot/qol-mini-4-ai-tui/issues",
@@ -18,6 +18,7 @@
     "opencode",
     "skills",
     "wasm",
+    "native",
     "!opencode/AGENTS.md",
     "!skills/AGENTS.md"
   ],
@@ -28,7 +29,6 @@
   "scripts": {
     "build": "vp pack",
     "dev": "vp pack --watch",
-    "test": "vp test",
     "check": "vp check",
     "prepublishOnly": "vp run build"
   },

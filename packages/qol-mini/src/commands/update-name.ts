@@ -1,5 +1,3 @@
-import { writeLocal } from "../io/local.ts";
-import { writeLock } from "../io/lock.ts";
 import { fail, info } from "../io/ui.ts";
 import { collectAnswers } from "./add-prompts.ts";
 import { knownAnswers } from "./answers-known.ts";
@@ -17,7 +15,6 @@ export async function updateName(ctx: Ctx, bank: Bank, name: string): Promise<vo
   const pin = bank.pins.get(name);
   if (pin !== undefined) {
     await external(ctx, bank, pin);
-    if (!ctx.dryRun && ctx.lock.skills[name] !== entry) await writeLock(ctx.p, ctx.lock);
     return;
   }
   if (entry.sourceType === "github") fail(`${name}: no longer approved`);
@@ -30,7 +27,5 @@ export async function updateName(ctx: Ctx, bank: Bank, name: string): Promise<vo
   const base = await baseSkill(found, entry);
   const known = knownAnswers(ctx, name, entry);
   const answers = await collectAnswers(found.skill.manifest, known, ctx.yes);
-  if (!(await applyUpdate(ctx, { found, entry, base, answers }))) return;
-  await writeLock(ctx.p, ctx.lock);
-  await writeLocal(ctx.p, ctx.local);
+  await applyUpdate(ctx, { found, entry, base, answers });
 }

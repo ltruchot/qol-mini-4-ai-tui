@@ -32,25 +32,46 @@ you, or idle.
 
 ## Quick start
 
-Nothing to clone.
+### Once per machine
 
 ```bash
-pnpm dlx qol-mini install                                   # 1. global: asks four yes/no questions, plus two thresholds when the gauge is on
-pnpm dlx qol-mini skills install /path/to/my-project        # 2. skills: pick from a list
-pnpm dlx qol-mini skills install qa-pr /path/to/my-project  #    or name them
+pnpm dlx qol-mini install
 ```
 
-`npx qol-mini <command>` and `npm install -g qol-mini` run the same package.
+### Once per project, from the repo root
 
-| Step | Writes into | Then |
-|---|---|---|
-| 1 | `~/.claude` (or `$CLAUDE_CONFIG_DIR`), `~/.config/opencode` (or `$XDG_CONFIG_HOME/opencode`) | start a new Claude Code session; `opencode service restart` |
-| 2 | `/path/to/my-project/.claude/skills/` and `.claude/qol-mini.lock.json` | commit both; start a new session in that project |
+```bash
+pnpm dlx qol-mini vitals .
+pnpm dlx qol-mini harmonize . --dry-run
+pnpm dlx qol-mini harmonize .
+pnpm dlx qol-mini skills install kaizen agents-md-review skills-review .
+pnpm dlx qol-mini skills install .
+pnpm dlx qol-mini skills update .
+pnpm dlx qol-mini vitals . --fix --dry-run
+pnpm dlx qol-mini vitals . --fix
+```
 
-A skill asks for its values once (`qa-pr`: the GitHub repo, the production URL).
-Shipped skills: `agents-md-review`, `css-modern`, `datastar`, `npm-vulnerability-check`, `qa-pr`, `skills-review`, `vp`, `kaizen`.
+### Review in a new agent session
+
+```text
+/agents-md-review
+```
+
+```text
+/skills-review
+```
+
+### Verify locally and in CI
+
+```bash
+pnpm dlx qol-mini harmonize check .
+pnpm dlx qol-mini skills check --frozen .
+pnpm dlx qol-mini vitals . --repo-only
+```
 
 ## Install
+
+`npx qol-mini <command>` and `npm install -g qol-mini` run the same package.
 
 | Command | From a clone, with [Vite+](https://viteplus.dev) (`.sh`, `.ps1`) |
 |---|---|
@@ -67,7 +88,7 @@ Shipped skills: `agents-md-review`, `css-modern`, `datastar`, `npm-vulnerability
 | two numbers: the orange and the red threshold | the gauge answered yes |
 | nothing | any option, or a stdin that is not a console |
 
-Then start a new Claude Code session. Reloading the editor window is not enough.
+Then start a new Claude Code session. For OpenCode, run `opencode service restart`.
 
 Writes into `~/.claude` (or `$CLAUDE_CONFIG_DIR`) and `~/.config/opencode` (or
 `$XDG_CONFIG_HOME/opencode`). `settings.json` and `cli.json` are merged, not
@@ -145,7 +166,7 @@ to both, and the kaizen tokens, the sounds and the opt-out file are shared.
 
 | Feature | In Claude Code | In OpenCode |
 |---|---|---|
-| Skills | `.claude/skills/`, a skill is a slash command | the same files, discovered from `.claude/skills`; loaded by the agent or `@name` |
+| Skills | `.claude/skills/<name>` links to `.agents/skills/<name>`; `/name` | `.agents/skills/<name>`; loaded by the agent or `@name` |
 | `/kaizen` | the skill's command | `commands/kaizen.md`, delivered into the OpenCode config dir |
 | `/compact` gate | a `PreCompact` hook | the plugin's `/compact` entry, held back until `/kaizen` ran; the built-in entry is beyond a plugin and compacts ungated |
 | Sounds | a hook plays `~/.claude/sounds` | `attention` in `cli.json`, playing the same files |
@@ -188,7 +209,7 @@ qol-mini harmonize scan ~/workspace          # list repos, write nothing
 | Agents | `.claude/agents/*.md` | `.opencode/agents/*.md`; a `tools` list stays an allowlist |
 | MCP | `.mcp.json`, `${VAR}` | `mcp.servers` in opencode.json, `{env:VAR}`; legacy flat entries are read |
 | Models | `opus`, `sonnet`, `haiku`, `fable` | `anthropic/claude-*`; an unmapped model is omitted and named |
-| Skills | `.claude/skills/` | the same files, discovered natively |
+| Skills | `.claude/skills/<name>` → `../../.agents/skills/<name>` | `.agents/skills/<name>/SKILL.md` |
 | Hooks | settings.json | reported with their plugin event or hook |
 
 | | |
@@ -198,7 +219,9 @@ qol-mini harmonize scan ~/workspace          # list repos, write nothing
 | `--references` | repair root `CLAUDE.md` references in Markdown and comment lines; automatic on migration to `pure` |
 | `--extract 2-4,7` | move selected `##` sections by position to `AGENTS.reference.md`, keep the headings and links in `AGENTS.md` |
 | `--reflow` | split long top-level rule bullets at sentence boundaries |
-| `--only rules,perm,mcp,commands,agents` | convert these slices only; a later run completes the rest |
+| `--only rules,perm,mcp,commands,agents,skills` | convert these slices only; a later run completes the rest |
+| Shared skills | default: one directory per name, one relative symlink for Claude Code; different trees block the run, including `--replace` |
+| Windows | enable directory symlinks and Git `core.symlinks` |
 | `--replace` | settle a CLAUDE.md/AGENTS.md conflict, overwrite a generated file edited by hand, override a stricter legacy permission |
 | Existing config | `opencode.json(c)`, `settings.json`, `.mcp.json` are patched in place: comments, key order and indent kept |
 | Lossy | every key, rule or server with no counterpart is named in the output, never dropped silently |
@@ -338,7 +361,7 @@ Shipped in the package: `agents-md-review`, `css-modern`, `datastar`, `npm-vulne
 `qol-mini` below is `pnpm dlx qol-mini`, or `./scripts/qol-mini.sh` from a clone.
 
 ```bash
-qol-mini skills install qa-pr ./my-project    # into ./my-project/.claude/skills/qa-pr
+qol-mini skills install qa-pr ./my-project    # into ./my-project/.agents/skills/qa-pr
 qol-mini skills install ./my-project          # pick from a list; without a console, the installed ones
 qol-mini skills update ./my-project           # merge the kit's changes, keep local edits
 qol-mini skills install --replace ./my-project   # take the kit's version of every edited file
@@ -363,7 +386,8 @@ qol-mini skills update --fleet ./one ./two --dry-run
 | A native skill you edited | three-way merge; conflict markers when both sides changed a line; `--conflict rej\|ours\|theirs` |
 | [Third-party documents](docs/skills.md#third-party-catalog) | GitHub commit, license, checksums; local changes block replacement unless `--replace` |
 | `-y`, `--dry-run`, `--json` | no prompt · preview only · machine output for `list`, `catalog`, `outdated` |
-| Commit | `.claude/skills/` and `.claude/qol-mini.lock.json` |
+| Commit | `.agents/skills/`, `.claude/skills/` links and `.claude/qol-mini.lock.json` |
+| Private skills | skills rendered with secrets stay under `.claude/skills/`, ignored by Git |
 | Never commit | `.claude/qol-mini.local.json`: secret answers, gitignored by the installer |
 
 Details: [docs/skills.md](docs/skills.md).
@@ -378,7 +402,7 @@ the tools configured at the project root. The kit writes no linter config.
 |---|---|
 | Prettier | `.prettierignore` |
 | ESLint | a config object holding only `ignores`, in `eslint.config.*` |
-| Biome 2 | `files.includes`, negated: `"!.claude/skills/<name>"` |
+| Biome 2 | `files.includes`, negated: `"!.agents/skills/<name>"`, `"!.claude/skills/<name>"` |
 | Biome 1 | `files.ignore` |
 | Oxlint | `ignorePatterns` in `.oxlintrc.json` |
 | Oxfmt | `ignorePatterns` in `.oxfmtrc.json` |
@@ -392,7 +416,7 @@ Prompt for an agent, to paste in the project:
 
 ```text
 This project installs skills with qol-mini. The managed ones are the keys of "skills" in
-.claude/qol-mini.lock.json; each lives in .claude/skills/<name>/. They are vendor files: no
+.claude/qol-mini.lock.json. They are vendor files: no
 formatter and no linter of this project may rewrite or report them.
 
 1. List the managed skills: read .claude/qol-mini.lock.json.
@@ -402,13 +426,13 @@ formatter and no linter of this project may rewrite or report them.
    .stylelintrc*, stylelint.config.*, .markdownlint*, dprint.json, .editorconfig-driven
    formatters, and the commands in package.json scripts, Makefile, lint-staged, lefthook.yml,
    .husky/ and the CI workflows.
-3. For each tool found, add one ignore entry per managed skill, .claude/skills/<name>/, in
-   that tool's own ignore mechanism. Never ignore .claude/skills/ as a whole: the skills
+3. For each tool, ignore .agents/skills/<name>/ and .claude/skills/<name>/ for each managed
+   skill using that tool's own ignore mechanism. Never ignore a whole skill root: the skills
    written by hand in this project stay linted and formatted. Keep the existing entries and
    comments. Add a one-line comment saying the path is managed by qol-mini.
-4. If a command passes .claude/skills explicitly (a script, a hook glob), check that the
+4. If a command passes either root explicitly (a script, a hook glob), check that the
    tool's ignore file still applies to it; if it does not, narrow the command.
-5. Verify: run each formatter in check mode and each linter over .claude/skills, and show
+5. Verify: run each formatter in check mode and each linter over both roots, and show
    that no managed file is reported or changed. Then run
    `pnpm dlx qol-mini skills check .` and report its output.
 6. If `skills check` says a managed skill is "modified on disk", do not reformat it back by
@@ -467,8 +491,9 @@ asks the same file the same questions: one opt-out covers both agents.
 ├── commands/kaizen.md          the /kaizen command
 └── cli.json                    attention sounds + terminal.title, merged
 
+<project>/.agents/skills/<name>/  shared skill files
 <project>/.claude/
-├── skills/<name>/              rendered skills
+├── skills/<name>               relative link to ../../.agents/skills/<name>
 ├── qol-mini.lock.json          what was installed, with hashes and answers
 └── qol-mini.local.json         secret answers, mode 0600
 
@@ -482,7 +507,7 @@ asks the same file the same questions: one opt-out covers both agents.
 mise install      # Rust, the wasm32-wasip1 target, cargo-deny, cargo-llvm-cov
 cargo xtask setup # the coverage nightly
 vp install
-vp run ready      # the Rust gates' chain, the WASI build, format, lint, types, 50-line gate, tests, build, pack check
+vp run ready      # Rust checks, WASI and native builds, format, lint, types, line limits, tests, build, pack check
 ```
 
 `cargo xtask check` needs a running docker daemon.
@@ -490,7 +515,7 @@ vp run ready      # the Rust gates' chain, the WASI build, format, lint, types, 
 | CI job (`.github/workflows/test.yml`) | Runs on | Checks |
 |---|---|---|
 | `vitals` | Linux | `cargo xtask check`: format, clippy, tests, docs, cargo-deny, container tests, 90% branch coverage |
-| `ready` | Linux, macOS; Linux under Node 22.18.0 | the WASI build, then the TypeScript gates of `vp run ready` |
+| `ready` | Linux, macOS; Linux under Node 22.18.0 | WASI and native builds, then the TypeScript gates of `vp run ready` |
 | `test-windows` | Windows | `vp run -r test`; reported, not gating |
 | `install-cycle` | Linux, macOS, Windows | the built CLI on a real runner: install, update with `--replace`, a delivered hook run alone, a skill installed and checked, `vitals skills` on that project, uninstall leaving `settings.json` empty |
 
@@ -500,6 +525,7 @@ Release: [docs/release.md](docs/release.md).
 
 | Where | What |
 |---|---|
+| Linux x64 | Native skill job: project fixtures, Git exclusions, relative links, undo and injected link failures |
 | WSL2 (terminal and Claude Code), Node 24 | the test suite; install, update, uninstall and skills install against throwaway directories, from a clone and from npm through `pnpm dlx` |
 | CI: Linux, macOS | the test suite |
 | CI: Linux, macOS, Windows | install, update, a delivered hook run alone, a skill installed and checked, `vitals skills` on that project, uninstall |

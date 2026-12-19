@@ -13,13 +13,15 @@ test("snapshot and restore round trip, outside the project", async () => {
   await mkdir(join(p.skills, "hello"), { recursive: true });
   await writeFile(join(p.skills, "hello/SKILL.md"), "v1");
   expect(await hasBackup(p, "hello")).toBe(false);
-  await snapshot(p, "ghost");
-  await snapshot(p, "hello");
+  snapshot(p, "ghost");
+  snapshot(p, "hello");
   expect(backupPath(p, "hello").startsWith(cache)).toBe(true);
   await writeFile(join(p.skills, "hello/SKILL.md"), "v2");
-  await restoreBackup(p, "hello");
+  restoreBackup(p, "hello");
   expect(await readFile(join(p.skills, "hello/SKILL.md"), "utf8")).toBe("v1");
-  await expect(restoreBackup(p, "ghost")).rejects.toThrow(/no backup/);
+  expect(() => {
+    restoreBackup(p, "ghost");
+  }).toThrow(/no backup/);
   vi.unstubAllEnvs();
   await cleanup(root);
   await cleanup(cache);

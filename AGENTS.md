@@ -9,7 +9,7 @@ and Cursor. Two scopes:
 
 - global: hooks, status line, sounds, the kaizen review, in the Claude Code config dir;
   the OpenCode plugin, command and `cli.json` merge, in the OpenCode config dir.
-- project: skills, in `<project>/.claude`, read by both agents; `harmonize` and
+- project: skills in `.agents/skills/` with links in `.claude/skills/`; `harmonize` and
   `vitals`, on one repo.
 
 **Purpose, which settles the trade-offs**: a model that is not working is a model you
@@ -109,21 +109,24 @@ points to the file to read.
 - A skill copy in a project names no machine path: its `RELEASE_COMMAND` is
   `npx qol-mini@<pin> kaizen release`. Only the global copy names the hook by absolute
   path (ADR 0011).
-- The lock, `.claude/qol-mini.lock.json`, is the managed set: a skill directory
-  absent from it is never touched without `--replace`.
+- The lock, `.claude/qol-mini.lock.json`, is the managed set: `skills` leaves unmanaged
+  directories alone without `--replace`. `harmonize` shares them without taking ownership.
 - `install` on a managed skill is an update. Native skills merge the installed
   template, disk and shipped template. Third-party trees replace a clean copy
   as a unit. `--replace` takes the approved side.
 - An argument holding a path separator, or `.`, is the project; every other
   argument must be a kebab-case skill name.
-- Writes go to `<project>/.claude` and `~/.cache/qol-mini`, nowhere else.
+- Project skills: `.agents/skills/`, `.claude` (secrets), `~/.cache/qol-mini` (ADR 0013).
 - A managed skill is a vendor file for the project's formatters and linters: one that
   rewrites it turns it into `drift` and makes its update conflict.
 - `install` names the paths to ignore after it adds a skill, `check` when it finds
   `drift`; both list the tools configured at the project root (`io/lint-configs.ts`).
   The kit reads those configs and never writes one: the README holds the prompt that does.
 
-### Vitals
+### Rust jobs and vitals
+
+- Vite+ builds npm. TypeScript launches jobs and handles UI. Rust owns new logic,
+  validation, I/O and recovery (ADR 0014); `crates/skills-harmonizer` owns skill layout.
 
 - Every check is a gate: deterministic Rust probes set the exit status, an advisory
   review skill in the bank judges content. Read `docs/adr/0008-a-gate-is-probes-plus-a-review-skill.md`
@@ -156,7 +159,7 @@ more; a new verification adds its row there.
 mise install && cargo xtask setup   # once: Rust, its targets, the coverage nightly
 vp install                 # once
 cargo xtask check          # the Rust chain: fmt, clippy, test, doc, deny, e2e, 90% branch coverage
-vp run wasm                # the gates for WASI, into packages/qol-mini/wasm/
+vp run wasm && vp run native  # read-only gates and writable jobs for this host
 vp check --fix             # format, lint, types
 vp run lines               # 50 lines per source and test file
 vp run -r test             # builds the bundles first
@@ -165,16 +168,14 @@ vp run -r build && vp run packcheck
 ./uninstall.sh             # removes what was installed, nothing else
 ```
 
-- `vp run ready` chains the gates, `cargo xtask check` and `vp run wasm` first. All of
-  them pass before a change is done. `cargo xtask check` needs a running docker daemon;
+- `vp run ready` must pass. `cargo xtask check` needs Docker.
   `cargo xtask e2e` and `cargo xtask cov` run its two slow parts alone.
 - A push is done when its `test` run is green (`gh run watch <id> --exit-status`).
   Reading a failed job, a cancelled one, `test-windows`: `docs/ci.md`. Keep the Windows
   job: it is the only place the native path runs.
-- `ready` calls `vp run check` and `vp run rust`, tasks with `cache: false`: under the
-  task cache `tsgolint` and `cargo-deny` fail to spawn with `EBUSY`. Keep them uncached.
-- TypeScript sources and tests hold 50 lines per file. Skills, docs and this file do
-  not. Rust holds 40 lines per function (`clippy.toml`).
+- Keep `check`, `rust`, `native` and the package `test` task uncached.
+  The task cache can make native executables fail to spawn with `EBUSY`.
+- Limits: 50 lines per TypeScript source or test, 40 per Rust function (`clippy.toml`).
 - Lint runs every oxlint category as an error. An exception is one line in
   `lint/off-*.ts`, with its reason.
 - The pre-commit hook rejects email-like text on an added line, a test string with
@@ -182,9 +183,8 @@ vp run -r build && vp run packcheck
 - The root `package.json` names pnpm twice: `packageManager` is what Vite+ reads
   to pick the version, `devEngines` is what makes `npm` refuse the root. Without
   `packageManager`, `vp install` runs an older pnpm that rejects the lockfile.
-- No dependency at runtime: everything is bundled, and the gates ship as two `.wasm`
-  files that packcheck requires in the tarball. A new dev dependency gets an
-  exact pin in the `pnpm-workspace.yaml` catalog.
+- Bundle runtime dependencies. Packcheck requires both `.wasm` gates and native jobs.
+  Pin dev dependencies exactly in the `pnpm-workspace.yaml` catalog.
 
 A change is delivered when it is installed: `~/.claude` and
 `~/.config/opencode` hold a copy, and editing the repo changes nothing on

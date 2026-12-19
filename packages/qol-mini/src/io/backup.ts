@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
-import { cp, mkdir, rm } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { swapDir } from "./atomic.ts";
+import { join } from "node:path";
+import { skillJob } from "./skill-job.ts";
 import { cacheRoot } from "./cache.ts";
 import { exists } from "./fs.ts";
 import { type Paths, skillDir } from "./paths.ts";
@@ -17,21 +16,11 @@ export function hasBackup(p: Paths, name: string): Promise<boolean> {
 }
 
 // Copy the current skill dir to its backup slot, no-op when absent
-export async function snapshot(p: Paths, name: string): Promise<void> {
-  const dir = skillDir(p, name);
-  if (!(await exists(dir))) return;
-  const backup = backupPath(p, name);
-  await rm(backup, { recursive: true, force: true });
-  await mkdir(dirname(backup), { recursive: true });
-  await cp(dir, backup, { recursive: true });
+export function snapshot(p: Paths, name: string): void {
+  skillJob(skillDir(p, name), "snapshot", { backup: backupPath(p, name) });
 }
 
 // Put the backup back in place through the same swap as every other write
-export async function restoreBackup(p: Paths, name: string): Promise<void> {
-  const from = backupPath(p, name);
-  if (!(await exists(from))) throw new Error(`no backup for ${name}`);
-  await swapDir(skillDir(p, name), async (work) => {
-    await rm(work, { recursive: true, force: true });
-    await cp(from, work, { recursive: true });
-  });
+export function restoreBackup(p: Paths, name: string): void {
+  skillJob(skillDir(p, name), "restoreBackup", { backup: backupPath(p, name) });
 }

@@ -4,16 +4,17 @@ import type { RulesState } from "../core/harmonize/rules.ts";
 // `write` creates the bridge or merged rules. `edit` changes a user file
 // with the expected hash, or creates one exclusively when `before` is absent.
 export type Intent = {
-  op: "mv" | "unlink" | "symlink" | "write" | "edit";
+  op: "mv" | "unlink" | "symlink" | "write" | "edit" | "share";
+  from?: string;
   before?: string;
   path: string;
   to?: string;
   content?: string;
 };
 
-// One generated file: the harmonizer owns its bytes, `mine` holds the keys it
-// merged into a shared file, `sources` the files it was converted from
+// `before` pins the target, `mine` the owned keys, `sources` the inputs.
 export type Planned = {
+  before: string | null;
   kind: ArtifactKind;
   file: string;
   rel: string;
@@ -33,13 +34,12 @@ export type Plan = {
   conflicts: string[];
 };
 
-// The parts of a run `--only` selects
-export const SLICES = ["rules", "perm", "mcp", "commands", "agents"] as const;
+export const SLICES = ["rules", "perm", "mcp", "commands", "agents", "skills"] as const;
 export type Slice = (typeof SLICES)[number];
 
-// Validated options: `auto` detects the source of truth again, no `only`
-// selects every slice
+// `auto` detects the source again; omitting `only` selects every slice.
 export type PlanOpts = {
+  adapt?: string;
   reflow?: boolean;
   references?: boolean;
   extract?: string;

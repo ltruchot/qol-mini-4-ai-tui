@@ -4,7 +4,7 @@ import { cli, project, setBank } from "../helpers/cli.ts";
 import { changed, snapshotTree } from "../helpers/snapshot.ts";
 import { cleanup, tmpDir } from "../helpers/tmp.ts";
 
-test("every command writes only under .claude and the cache", async () => {
+test("skill commands confine writes to project skills, .claude and the cache", async () => {
   const dir = await project("bank-v1");
   const cache = await tmpDir("qol-mini-cache-");
   const env = {
@@ -20,7 +20,9 @@ test("every command writes only under .claude and the cache", async () => {
     expect((await cli(dir, args, env)).code).toBe(0);
   const touched = changed(before, await snapshotTree(dir));
   expect(touched.length).toBeGreaterThan(0);
-  expect(touched.filter((p) => !p.startsWith(".claude/"))).toStrictEqual([]);
+  const allowed = (p: string): boolean =>
+    p.startsWith(".claude/") || p.startsWith(".agents/skills/");
+  expect(touched.every(allowed)).toBe(true);
   expect(touched.some((p) => p.includes(".qm-work-"))).toBe(false);
   const cacheTop = await readdir(cache);
   expect(cacheTop).toStrictEqual(["qol-mini"]);

@@ -6,9 +6,9 @@ import { print } from "../io/ui.ts";
 import type { HCtx } from "./harmonize-ctx.ts";
 
 // Machine output: the same run, the plan printed as JSON once it is applied
-export async function runJson(ctx: HCtx, p: Plan): Promise<number> {
+export function runJson(ctx: HCtx, p: Plan): number {
   const written = p.conflicts.length === 0 && !ctx.dryRun && !idle(p);
-  const done = written ? await apply(ctx.root, p, ctx.lock.harmonize) : { warnings: [] };
+  const done = written ? apply(ctx.root, p, ctx.lock) : { warnings: [] };
   const earlier = Object.keys(ctx.lock.harmonize?.artifacts ?? {});
   const ignored = ignoredBy(ctx.root, kept(p, earlier));
   const warnings = [...p.warnings, ...done.warnings, ...ignored];

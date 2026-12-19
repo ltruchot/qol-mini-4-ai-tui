@@ -6,6 +6,7 @@ import type { Plan } from "./plan-types.ts";
 export function kept(p: Plan, earlier: string[]): string[] {
   const rules = p.rulesMode === "pure" ? ["AGENTS.md"] : ["AGENTS.md", "CLAUDE.md"];
   const files = p.files.map((f) => f.rel);
+  for (const i of p.intents) if (i.op === "share" && i.to !== undefined) files.push(i.path, i.to);
   for (const i of p.intents) if (i.op === "edit") files.push(i.path);
   return [...new Set([...rules, ".claude/qol-mini.lock.json", ...files, ...earlier])];
 }

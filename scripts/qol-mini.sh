@@ -10,6 +10,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 if command -v vp >/dev/null 2>&1; then
     [ -d "$root/node_modules" ] || (cd "$root" && vp install --frozen-lockfile >/dev/null)
+    (cd "$root" && vp run native >/dev/null)
     (cd "$root/packages/qol-mini" && vp pack >/dev/null)
 elif [ ! -f "$cli" ]; then
     echo "error: not built, and Vite+ (vp) is not installed: https://viteplus.dev" >&2

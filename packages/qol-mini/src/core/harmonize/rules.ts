@@ -1,3 +1,4 @@
+import { skillJob } from "../../io/skill-job.ts";
 // Which of the four AGENTS.md/CLAUDE.md layouts a repo holds. Symlink targets
 // name the other file: `amp` links CLAUDE.md -> AGENTS.md, `legacy` the reverse.
 export type FileKind = "absent" | "file" | "symlink";
@@ -19,24 +20,11 @@ export type RulesInfo = {
   agentsTarget?: string | undefined;
 };
 
-const targets = (info: RulesInfo, kind: keyof RulesInfo): string | undefined =>
-  kind === "claude" ? info.claudeTarget : info.agentsTarget;
-
 export function rulesState(info: RulesInfo): RulesState {
-  const { claude, agents, bridge } = info;
-  if (claude === "absent" && agents === "absent") return "none";
-  if (claude === "absent") return agents === "symlink" ? "broken" : "pure";
-  if (agents === "absent") return claude === "symlink" ? "broken" : "claude-only";
-  if (claude === "symlink")
-    return targets(info, "claude") === "AGENTS.md" && agents !== "symlink" ? "amp" : "broken";
-  if (agents === "symlink") return targets(info, "agents") === "CLAUDE.md" ? "legacy" : "broken";
-  return bridge ? "bridge" : "diverged";
+  return skillJob(".", "rulesState", info);
 }
 
 // CLAUDE.md that only imports AGENTS.md: the `bridge` rules mode
 export function isBridge(content: string): boolean {
-  return content.trim() === "@AGENTS.md";
+  return skillJob(".", "bridge", { content });
 }
-
-// What the bridge file holds
-export const BRIDGE_IMPORT = "@AGENTS.md\n";

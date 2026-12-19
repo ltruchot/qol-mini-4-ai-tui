@@ -1,0 +1,35 @@
+import type { Plan, Intent } from "../harmonize/plan-types.ts";
+import type { UndoPlan } from "../harmonize/undo-plan.ts";
+import type { WireAction } from "./job-files.ts";
+import type { FileClass } from "../core/merge/classify.ts";
+import type { LockFile } from "../core/schema/lock.ts";
+import type { Resolution } from "../core/merge/conflict.ts";
+import type { RulesState } from "../core/harmonize/rules.ts";
+import type { Merged } from "../core/harmonize/rules-merge.ts";
+import type { Row } from "../harmonize/check.ts";
+
+export type Results = {
+  snapshot: null;
+  restoreBackup: null;
+  update: WireAction[];
+  classify: FileClass;
+  merge: Resolution;
+  text: string;
+  tokens: string[];
+  render: { rel: string; bytes?: string }[];
+  plan: Pick<Plan, "intents" | "notes" | "conflicts">;
+  lookup: { dir: string; missing: boolean };
+  save: { changed: number; conflicts: string[]; lock: LockFile };
+  list: string[];
+  edit: string;
+  harmonize: { warnings: string[] };
+  previewUndo: UndoPlan;
+  restore: null;
+  delete: LockFile;
+  detect: { state: RulesState; merged: Merged | null };
+  rulesState: RulesState;
+  bridge: boolean;
+  mergeRules: Merged | null;
+  rules: { intents: Intent[]; conflict: string | null };
+  check: Row[];
+};

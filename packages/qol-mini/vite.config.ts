@@ -23,6 +23,7 @@ const one = (entry: string, clean: boolean): object => ({
 });
 
 export default defineConfig({
+  run: { tasks: { test: { command: "vp test", cache: false } } },
   pack: [one("src/cli.ts", true), ...HOOKS.map((name) => one(`src/kit/hooks/${name}.ts`, false))],
   test: {
     globalSetup: ["tests/helpers/build.ts"],

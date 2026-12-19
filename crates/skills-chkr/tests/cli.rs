@@ -111,10 +111,10 @@ fn skills_only_opencode_reads_warn() {
     ))
     .stdout(contains("[warn] SK02 .opencode/skill/fmt/SKILL.md"))
     .stdout(contains(
-        "fix: move the folder to .claude/skills/lint, which both agents read",
+        "fix: link .claude/skills/lint to the shared skill",
     ))
     .stdout(contains("SK02 .opencode/skills/deploy").not())
-    .stdout(contains("[pass] SK03 .: one copy of each skill name"));
+    .stdout(contains("[warn] SK03 .claude/skills/deploy/SKILL.md"));
 }
 
 #[test]
@@ -353,8 +353,7 @@ fn a_skill_root_that_is_a_symbolic_link_is_read() {
     gate(&dir)
         .code(0)
         .stdout(contains(
-            "[pass] SK13 .: 2 skills: .claude/skills/deploy/SKILL.md, \
-             .agents/skills/deploy/SKILL.md",
+            "[pass] SK13 .: 1 skill: .claude/skills/deploy/SKILL.md",
         ))
         .stdout(contains("[warn] SK02").not())
         .stdout(contains("[pass] SK12 .: every relative link resolves"));

@@ -43,3 +43,4 @@ mise.local.toml
 
 # The gates built for WASI, copied in by scripts/wasm.ts
 packages/qol-mini/wasm/
+packages/qol-mini/native/

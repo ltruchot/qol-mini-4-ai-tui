@@ -20,9 +20,10 @@ function harmonizeCli(): CAC {
   cli.option("--from <side>", "Source of truth: claude, opencode, auto (default)");
   cli.option("--rules <mode>", "pure (default), bridge, symlink");
   cli.option("--references", "Repair references in an already pure repository");
+  cli.option("--adapt <file>", "Apply exact JSON replacements after references, before extraction");
   cli.option("--reflow", "Split long rule bullets at sentence boundaries");
   cli.option("--extract <sections>", "Move selected H2 sections (1,3-5) to AGENTS.reference.md");
-  cli.option("--only <slices>", "Some of rules,perm,mcp,commands,agents, default all");
+  cli.option("--only <slices>", "Some of rules,perm,mcp,commands,agents,skills, default all");
   for (const register of [run, check, undo, scan]) register(cli);
   cli.help();
   return cli;
@@ -33,7 +34,7 @@ export function harmonize(argv: string[]): Promise<number> {
   const first = rest.find(
     (a, i) =>
       !a.startsWith("-") &&
-      !["--cwd", "--rules", "--from", "--only", "--extract"].includes(rest[i - 1] ?? ""),
+      !["--cwd", "--rules", "--from", "--only", "--extract", "--adapt"].includes(rest[i - 1] ?? ""),
   );
   if (first !== undefined && SUBS.has(first)) return runNamespace(harmonizeCli(), argv);
   if (rest.length === 0 || rest.includes("--help")) return runNamespace(harmonizeCli(), argv);

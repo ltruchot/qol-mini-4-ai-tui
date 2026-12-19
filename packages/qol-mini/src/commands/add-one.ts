@@ -21,12 +21,13 @@ export async function addOne(ctx: Ctx, found: Found): Promise<void> {
   const known = knownAnswers(ctx, skill.name, ctx.lock.skills[skill.name]);
   const answers = await collectAnswers(skill.manifest, known, ctx.yes);
   const rendered = renderTree(skill.files, skill.manifest, answers);
-  print(previewInstall(rendered, present ? await readTree(dir) : null));
+  const disk = present ? await readTree(dir) : null;
+  print(previewInstall(rendered, disk));
   if (ctx.dryRun) {
     info(`${skill.name}: dry run, nothing written`);
     return;
   }
   if (!(await confirmOrYes(`Write ${skill.name} to ${dir}?`, ctx.yes))) return;
-  await installFiles(ctx, found, rendered, answers);
+  await installFiles(ctx, found, rendered, answers, disk);
   success(`${skill.name} installed`);
 }

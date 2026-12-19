@@ -10,7 +10,7 @@ Claude Code 2.1.277 and later, OpenCode 2.1 and later.
 |---|---|
 | `qol-mini harmonize <project>` | plan the repo, show every move, write it |
 | `qol-mini harmonize <project> --dry-run` | show the plan, write nothing |
-| `qol-mini harmonize <project> --only <slices>` | `rules`, `perm`, `mcp`, `commands`, `agents`, comma-separated |
+| `qol-mini harmonize <project> --only <slices>` | `rules`, `perm`, `mcp`, `commands`, `agents`, `skills`, comma-separated |
 | `qol-mini harmonize check <project>` | exit 0 in sync, 1 a source changed, 2 a generated file edited or missing, for CI |
 | `qol-mini harmonize undo <project>` | put the repo back, from the lock and the backups; `--dry-run` lists the steps |
 | `qol-mini harmonize scan <roots...>` | list repos to harmonize under each root, write nothing |
@@ -20,6 +20,24 @@ kept on the next, `auto` detects again), `--rules pure\|bridge\|symlink`
 (kept on the next run), `--replace`, `--json`, `-y`. An unknown value is an
 error. A project argument works like the skills commands: absent, the git
 root above the current directory.
+
+## Shared skills
+
+`qol-mini harmonize .` includes skills. `--only skills` limits the run to them.
+At the project root, each standard `<name>/SKILL.md` under `.agents/skills` or
+`.claude/skills` gets one directory in `.agents/skills` and one relative link
+in `.claude/skills`. The plan covers unmanaged skills without adding them to
+the managed set. Commit both paths and the lock.
+
+The comparison includes supporting files, raw bytes, permissions and empty
+directories. Differences block the entire plan, even under `--replace`.
+`check` reports missing links and conflicts. `undo` restores the original
+layout and refuses to recreate a duplicate from changed content.
+
+Skills with secret answers or ignored local files stay private. Nested roots
+stay scoped. Review client-specific skills in `.opencode/skill(s)`, `.vibe/skills`
+and `.gemini/skills` before moving them. Unknown links require manual review.
+See [ADR 0013](adr/0013-shared-project-skills.md).
 
 ## What converts
 
@@ -34,7 +52,7 @@ OpenCode loads its config with: the test suite decodes every generated file.
 | Agents | `.claude/agents/*.md` | `.opencode/agents/*.md` | native keys only: `description`, `mode: subagent`, `model`, `steps` <-> `maxTurns`, `color` as hex, `permissions` |
 | MCP | `.mcp.json` `mcpServers` | `mcp.servers` in opencode.json | stdio <-> `local` command array, `http`/`sse` <-> `remote`; `${VAR}` <-> `{env:VAR}` |
 | Models | `opus`, `sonnet`, `haiku`, `fable`, `claude-*` | `anthropic/claude-*` | the alias follows its family's latest model; `inherit` is omitted |
-| Skills | `.claude/skills/` | the same files | OpenCode reads `.claude/skills` natively |
+| Skills | `.claude/skills/<name>` | `.agents/skills/<name>` | one relative directory symlink per shared skill |
 | Hooks | `hooks` in settings.json | plugin events and hooks | reported with the event or hook a plugin listens to; not converted |
 
 A key, rule or server with no counterpart is named in the output, never
@@ -98,6 +116,15 @@ files that differ otherwise are a conflict: nothing is written until
 opencode` keeps `AGENTS.md`.
 
 ## References and rule length
+
+`--adapt plan.json` takes an ordered array of exact replacements, for example
+`[{"path":"AGENTS.md","find":"\nDetails\n","replace":"\n## Details\n"}]`.
+Each match must be unique after reference repair and before `--extract`.
+Allowed targets: `AGENTS.md`, `README.md`, and unmanaged
+`.agents/skills/<name>/SKILL.md` or `.claude/skills/<name>/SKILL.md`. To create a missing handoff only, include
+`{"path":"TODO.md","find":null,"replace":"# TODO\n"}`. An existing handoff
+stops the plan before any writes. Preview with `--dry-run`; `undo` restores
+the original bytes. Omit the one-time plan on later runs.
 
 Migration to `pure` updates references to the root `CLAUDE.md` in the rules
 and in Git-tracked Markdown and full-line comments. For a repo already in

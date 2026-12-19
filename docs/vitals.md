@@ -40,6 +40,7 @@ stops the run with 130. A `run:` line quotes an argument the shell would split
 | `AM02` | a root `CLAUDE.md` shadows `AGENTS.md` | `qol-mini harmonize --only rules`: merges when one file imports the other, refuses otherwise |
 | `AM04` | a `CLAUDE.local.md` and no bridge | `qol-mini harmonize --only rules --rules bridge` |
 | `AM08` | no kaizen skill | `qol-mini skills install kaizen` |
+| `SK02` | standard project skill in `.agents/skills` without a Claude entry | `qol-mini harmonize --only skills` |
 
 Under `--json` a report is `{"findings": [...], "gate": "...", "passed": true}`; a finding
 holds `probe`, `verdict`, `scope` (`repository` or `user`), `evidence`, `message`, `fix`
@@ -209,7 +210,7 @@ whose facts `C`, `S`, and `O` the Source column cites).
 | ----- | ------ | ------------------- | ------ |
 | `SK01` | project skills exist | warn: none in any skill root | [skills-docs] C1, [oc] O1 |
 | `SK02` | both agents reach each skill | warn: a skill only in `.agents/skills/` or `.opencode/skill(s)/`, which Claude Code never loads | C2, O1, O2 |
-| `SK03` | one copy per name | warn: two roots hold the same skill name with different content | C5, O10 |
+| `SK03` | one copy per name | warn: independent directories share a name, even with identical `SKILL.md`; count the shared Claude link and target once | C5, C6, O10 |
 | `SK04` | layout | warn: a `*.md` file directly in a skill root (OpenCode only), `skill.md` instead of `SKILL.md` (neither agent), or a `SKILL.md` one folder too deep (OpenCode only) | C16, C17, O5 |
 | `SK05` | nested skill roots | warn: a skill root below the repository root, which OpenCode loads only in a session started there | C4, O4 |
 | `SK06` | frontmatter | fail: no `---` on line 1, never closed, or an unquoted value YAML rejects (`: `, `[x] text`, a leading `` ` ``, `@`, `*`, `!`, or `%`) | C8, C9, [spec] S4, O8 |

@@ -27,6 +27,7 @@ export default defineConfig({
       lines: { command: "node scripts/lines.ts", cache: false },
       // The gates, built for WASI and copied into the package
       wasm: { command: "node scripts/wasm.ts", cache: false },
+      native: { command: "node scripts/native.ts", cache: false },
       // Publish safety: pnpm pack must resolve catalog: and keep bin
       packcheck: { command: "node scripts/packcheck.ts", cache: false },
     },

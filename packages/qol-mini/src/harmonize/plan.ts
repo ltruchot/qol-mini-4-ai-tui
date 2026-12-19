@@ -8,6 +8,7 @@ import { readConfigs } from "./plan-shared.ts";
 import type { Plan, PlanOpts } from "./plan-types.ts";
 import { planRules } from "./slice-rules.ts";
 import { planEdits } from "./plan-edits.ts";
+import { planSkills } from "./plan-skills.ts";
 
 export type { PlanOpts } from "./plan-types.ts";
 
@@ -34,6 +35,7 @@ export async function plan(
   const pure = on("rules") && mode === "pure" && det.state !== "none";
   const refs = harmony?.references === true || rules.intents.length > 0;
   if (rules.conflict === null) await planEdits(root, pure, rules.intents, opts, notes.notes, refs);
+  if (on("skills")) await planSkills(root, rules.intents, cfg.conflicts, notes.notes);
   const warnings = [...cfg.warnings, ...mds.warnings, ...notes.warnings];
   return {
     from,

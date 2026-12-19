@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { LOCAL_FILE } from "../core/schema/local.ts";
+import { projectDir } from "./project-dir.ts";
 
 export const LOCK_FILE = "qol-mini.lock.json";
 export const CLAUDE_DIR = ".claude";
@@ -45,5 +46,5 @@ export const paths = (root: string): Paths => under(root, join(root, CLAUDE_DIR)
 export const globalPaths = (dir: string): Paths => under(dir, dir, true);
 
 export function skillDir(p: Paths, name: string): string {
-  return join(p.skills, name);
+  return p.global ? join(p.skills, name) : projectDir(p.root, name);
 }

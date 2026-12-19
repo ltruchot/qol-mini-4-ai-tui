@@ -1,5 +1,5 @@
 import type { ConflictMode } from "../schema/conflict.ts";
-import { mergeThreeWay } from "./three-way.ts";
+import { skillJob } from "../../io/skill-job.ts";
 
 export type Resolution = { text: string; conflict: boolean; rej?: string };
 
@@ -10,12 +10,7 @@ export function resolveText(
   ours: string,
   theirs: string,
 ): Resolution {
-  if (mode === "ours") return { text: ours, conflict: false };
-  if (mode === "theirs") return { text: theirs, conflict: false };
-  const merged = mergeThreeWay(base ?? "", ours, theirs);
-  if (!merged.conflict) return merged;
-  if (mode === "rej") return { text: ours, conflict: true, rej: theirs };
-  return merged;
+  return skillJob(".", "merge", { mode, base, ours, theirs });
 }
 
 export const REJ_SUFFIX = ".qm-rej";

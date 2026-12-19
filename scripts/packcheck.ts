@@ -27,6 +27,15 @@ try {
   if (bins.length !== 1 || bins[0] !== "dist/cli.js")
     throw new Error(`bin missing or wrong: ${JSON.stringify(pkg.bin)}`);
   const listing = execFileSync("tar", ["-tf", join(out, tgz)], { encoding: "utf8" });
+  const targets =
+    process.env.QOL_MINI_ALL_TARGETS === "1"
+      ? ["darwin-x64", "darwin-arm64", "linux-x64", "linux-arm64", "win32-x64", "win32-arm64"]
+      : [`${process.platform}-${process.arch}`];
+  for (const target of targets) {
+    const ext = target.startsWith("win32-") ? ".exe" : "";
+    if (!listing.split("\n").includes(`package/native/${target}${ext}`))
+      throw new Error(`missing native job: ${target}; run vp run native`);
+  }
   for (const gate of ["agents-md-chkr", "skills-chkr"])
     if (!listing.includes(`package/wasm/${gate}.wasm`))
       throw new Error(`${gate}.wasm is not in the tarball: run vp run wasm before packing`);

@@ -13,6 +13,8 @@ if (Get-Command vp -ErrorAction SilentlyContinue) {
     if (-not (Test-Path (Join-Path $root 'node_modules'))) {
         Push-Location $root; vp install --frozen-lockfile | Out-Null; Pop-Location
     }
+    Push-Location $root; vp run native | Out-Null; Pop-Location
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Push-Location (Join-Path $root 'packages/qol-mini'); vp pack | Out-Null; Pop-Location
 } elseif (-not (Test-Path $cli)) {
     Write-Error "Not built, and Vite+ (vp) is not installed. Without a clone: pnpm dlx qol-mini $args"

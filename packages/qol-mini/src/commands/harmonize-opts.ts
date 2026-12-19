@@ -1,4 +1,5 @@
 import { KitError } from "../core/errors.ts";
+import { resolve } from "node:path";
 import { RuleMode, Side } from "../core/schema/harmony.ts";
 import { SLICES, type PlanOpts, type Slice } from "../harmonize/plan-types.ts";
 import type { HOpts } from "./harmonize-ctx.ts";
@@ -25,6 +26,7 @@ function slices(value: unknown): Slice[] {
 
 export function optsOf(opts: HOpts): PlanOpts {
   return {
+    ...(opts.adapt === undefined ? {} : { adapt: resolve(opts.cwd ?? process.cwd(), opts.adapt) }),
     reflow: opts.reflow === true,
     references: opts.references === true,
     ...(opts.extract === undefined ? {} : { extract: String(opts.extract) }),

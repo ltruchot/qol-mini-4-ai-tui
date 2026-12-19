@@ -1,4 +1,7 @@
-# Rust sources of the vitals gates
+# Rust jobs and vitals gates
+
+- `crates/skills-harmonizer` owns project skill layout (ADR 0014).
+  Run `vp run native` before CLI tests after changing the job.
 
 - Sources: `crates/agents-md-chkr`, `crates/skills-chkr` (one binary per gate),
   `crates/vitals-utils` (what two gates need), `crates/xtask` (automation). Lints,

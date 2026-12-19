@@ -1,17 +1,10 @@
-import { merge } from "node-diff3";
+import { resolveText } from "./conflict.ts";
 
 export type MergeResult = { text: string; conflict: boolean };
 
-const LABELS = { a: "local", o: "qol-mini base", b: "qol-mini update" };
-
 // base = old render, ours = disk, theirs = new render
 export function mergeThreeWay(base: string, ours: string, theirs: string): MergeResult {
-  const res = merge(ours, base, theirs, {
-    stringSeparator: /\n/,
-    excludeFalseConflicts: true,
-    label: LABELS,
-  });
-  return { text: res.result.join("\n"), conflict: res.conflict };
+  return resolveText("inline", base, ours, theirs);
 }
 
 // All three markers must be present, a doc quoting one marker is not a conflict

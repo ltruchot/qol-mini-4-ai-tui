@@ -1,7 +1,6 @@
 import { splitAnswers } from "../core/answers/split.ts";
-import { swapDir } from "../io/atomic.ts";
-import { snapshot } from "../io/backup.ts";
-import { withSecrets } from "../io/local.ts";
+import { writeSkill } from "../io/write-skill.ts";
+import { wireAction, files } from "../io/job-files.ts";
 import { skillDir } from "../io/paths.ts";
 import { confirmOrYes } from "../io/prompts/confirm.ts";
 import { putTemplate } from "../io/template-cache.ts";
@@ -10,10 +9,8 @@ import { entryFor } from "./add-entry.ts";
 import { knownAnswers } from "./answers-known.ts";
 import type { Ctx } from "./context.ts";
 import { previewPlan } from "./preview.ts";
-import { applyPlan } from "./update-apply.ts";
 import { planUpdate, type UpdateInput } from "./update-plan.ts";
 
-// Preview, confirm, backup, atomic apply; lock keeps the pure render, not disk
 export async function applyUpdate(ctx: Ctx, input: UpdateInput): Promise<boolean> {
   const { found, entry, answers } = input;
   const { skill } = found;
@@ -36,11 +33,12 @@ export async function applyUpdate(ctx: Ctx, input: UpdateInput): Promise<boolean
     if (!(await confirmOrYes(`Apply to ${skillDir(ctx.p, name)}?`, ctx.yes))) return false;
   }
   if (ctx.dryRun) return false;
-  await snapshot(ctx.p, name);
-  const applied = await swapDir(skillDir(ctx.p, name), (work) => applyPlan(work, planned.plan));
+  const secret = splitAnswers(skill.manifest, answers).secret;
   await putTemplate(skill.templateHash, skill.files);
-  ctx.lock.skills[name] = entryFor(found, planned.theirs, answers);
-  ctx.local = withSecrets(ctx.local, name, splitAnswers(skill.manifest, answers).secret);
+  const applied = writeSkill(ctx, name, entryFor(found, planned.theirs, answers), secret, {
+    actions: planned.plan.map(wireAction),
+    disk: files(planned.disk),
+  });
   if (applied.conflicts.length > 0)
     warn(`${name}: resolve conflicts in ${applied.conflicts.join(", ")}`);
   else success(`${name}: ${applied.changed} file(s) written`);

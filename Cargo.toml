@@ -20,6 +20,10 @@ clap = { version = "=4.6.7", features = ["derive"] }
 globset = "=0.4.21"
 ignore = "=0.4.34"
 serde_json = "=1.0.157"
+base64 = { version = "=0.23.1", default-features = false, features = ["std"] }
+# 0.5 pulls foldhash (Zlib), outside the ADR 0007 license list.
+diffy = "=0.4.2"
+sha2 = { version = "=0.11.3", default-features = false, features = ["alloc"] }
 thiserror = "=2.0.21"
 # Dev dependencies
 assert_cmd = "=2.2.2"

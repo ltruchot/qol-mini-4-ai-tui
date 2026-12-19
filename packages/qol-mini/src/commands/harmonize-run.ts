@@ -37,9 +37,9 @@ export async function runHarmonize(project: string | undefined, opts: HOpts): Pr
     outro(pc.green("already harmonized, nothing to do"));
     return 0;
   }
-  const done = await apply(ctx.root, p, ctx.lock.harmonize);
+  const done = apply(ctx.root, p, ctx.lock);
   for (const warning of done.warnings) warn(warning);
-  success(`applied ${p.intents.length} rule move(s), wrote ${p.files.length} file(s)`);
+  success(`applied ${p.intents.length} operation(s), wrote ${p.files.length} file(s)`);
   ignored();
   outro("commit the lock and the generated files");
   return 0;

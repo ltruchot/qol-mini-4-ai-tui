@@ -70,21 +70,7 @@ fn reach(skills: &[Skill]) -> Vec<Finding> {
         .iter()
         .map(|skill| &skill.place)
         .filter(|place| !place.root.claude_reads() && !mirrored(place))
-        .map(|place| {
-            Finding::new(
-                "SK02",
-                Verdict::Warn,
-                place.skill_md(),
-                format!(
-                    "only OpenCode loads {}: Claude Code reads skills from .claude/skills only",
-                    place.root.path()
-                ),
-            )
-            .with_fix(format!(
-                "move the folder to {}, which both agents read",
-                in_claude_root(place).display()
-            ))
-        })
+        .map(unreachable_skill)
         .collect();
     or_pass(
         found,
@@ -95,6 +81,34 @@ fn reach(skills: &[Skill]) -> Vec<Finding> {
             "every skill is in a .claude/skills root, which both agents read",
         ),
     )
+}
+
+fn unreachable_skill(place: &Place) -> Finding {
+    let finding = Finding::new(
+        "SK02",
+        Verdict::Warn,
+        place.skill_md(),
+        format!(
+            "only OpenCode loads {}: Claude Code reads skills from .claude/skills only",
+            place.root.path()
+        ),
+    );
+    if place.root == Root::Agents
+        && place.scope.as_os_str().is_empty()
+        && crate::content::spec_name(&place.name)
+    {
+        finding
+            .with_fix(format!(
+                "link {} to the shared skill",
+                in_claude_root(place).display()
+            ))
+            .with_command(&["harmonize", "--only", "skills"])
+    } else {
+        finding.with_fix(format!(
+            "review client-specific behavior before sharing via {}",
+            in_claude_root(place).display()
+        ))
+    }
 }
 
 /// `SK03`: one copy per skill name in each directory's roots.
@@ -112,7 +126,15 @@ fn copies(skills: &[Skill]) -> Vec<Finding> {
             // Report each group once, at its first place (the .claude copy when there is one).
             let first = others.iter().all(|other| other.place > skill.place);
             let differ = others.iter().any(|other| other.text != skill.text);
-            (first && differ).then(|| diverging(skill, &others))
+            if !first || others.is_empty() {
+                None
+            } else if differ {
+                Some(diverging(skill, &others))
+            } else {
+                Some(Finding::new("SK03", Verdict::Warn, skill.place.skill_md(),
+                    "multiple skill directories have the same name and SKILL.md")
+                    .with_fix("compare all supporting files and keep one physical directory; run qol-mini harmonize --only skills for shared project skills"))
+            }
         })
         .collect();
     or_pass(
@@ -138,7 +160,7 @@ fn diverging(skill: &Skill, others: &[&Skill]) -> Finding {
         ),
     )
     .with_fix(
-        "keep one copy in .claude/skills and delete the others, or make them symbolic links to it",
+        "reconcile the skill trees in .agents/skills and link each shared skill from .claude/skills",
     )
 }
 
@@ -375,12 +397,12 @@ mod tests {
             found
                 .iter()
                 .filter_map(Finding::fix)
-                .any(|fix| fix == "move the folder to .claude/skills/lint, which both agents read")
+                .any(|fix| fix == "link .claude/skills/lint to the shared skill")
         );
     }
 
     #[test]
-    fn diverging_copies_warn_once_and_identical_copies_pass() {
+    fn diverging_and_identical_copies_warn_once_per_name() {
         let found = run(
             vec![
                 skill("", Root::Claude, "deploy", "v1"),
@@ -394,7 +416,10 @@ mod tests {
         );
         assert_eq!(
             of(&found, "SK03"),
-            [(Verdict::Warn, ".claude/skills/deploy/SKILL.md".to_owned())]
+            [
+                (Verdict::Warn, ".claude/skills/deploy/SKILL.md".to_owned()),
+                (Verdict::Warn, ".claude/skills/lint/SKILL.md".to_owned())
+            ]
         );
         let message = found
             .iter()

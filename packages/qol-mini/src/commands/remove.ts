@@ -1,11 +1,6 @@
 import type { CAC } from "cac";
 import { isManaged } from "../core/lock/managed.ts";
-import { snapshot } from "../io/backup.ts";
-import { rmDir } from "../io/fs.ts";
-import { removeLines } from "../io/gitignore.ts";
-import { withSecrets, writeLocal } from "../io/local.ts";
-import { writeLock } from "../io/lock.ts";
-import { skillDir } from "../io/paths.ts";
+import { removeSkill } from "../io/write-skill.ts";
 import { confirmOrYes } from "../io/prompts/confirm.ts";
 import { fail, info, outro, success } from "../io/ui.ts";
 import { type GlobalOpts, loadContext } from "./context.ts";
@@ -27,15 +22,9 @@ export async function runRemove(args: string[], opts: GlobalOpts): Promise<void>
   }
   if (!(await confirmOrYes(`Remove ${names.join(", ")}?`, ctx.yes))) return;
   for (const name of names) {
-    await snapshot(ctx.p, name);
-    await rmDir(skillDir(ctx.p, name));
-    Reflect.deleteProperty(ctx.lock.skills, name);
-    ctx.local = withSecrets(ctx.local, name, {});
-    await removeLines(ctx.p.claudeGitignore, [`skills/${name}/`]);
+    removeSkill(ctx, name);
     success(`${name} removed, previous files kept in the backup cache`);
   }
-  await writeLock(ctx.p, ctx.lock);
-  await writeLocal(ctx.p, ctx.local);
   outro("done");
 }
 

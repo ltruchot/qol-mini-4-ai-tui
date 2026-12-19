@@ -14,6 +14,7 @@ export type HOpts = {
   from?: unknown;
   rules?: unknown;
   extract?: string | number;
+  adapt?: string;
   references?: boolean;
   reflow?: boolean;
   only?: unknown;

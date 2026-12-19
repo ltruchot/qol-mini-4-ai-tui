@@ -25,7 +25,16 @@ export function planJson(
   const text =
     current === null ? freshJson(merged) : patchJsonc(current.text, current.data, merged);
   const bytes = Buffer.from(text);
-  const plan = (): Planned => ({ kind, file, rel: rel({ root }, file), bytes, sources, mine });
+  const before = current === null ? null : hashBytes(Buffer.from(current.text));
+  const plan = (): Planned => ({
+    kind,
+    file,
+    rel: rel({ root }, file),
+    bytes,
+    sources,
+    mine,
+    before,
+  });
   if (current !== null && stableJson(current.data) === stableJson(merged))
     return { planned: null, outcome: "already current" };
   if (current !== null && prev !== undefined && hashBytes(Buffer.from(current.text)) !== prev.hash)

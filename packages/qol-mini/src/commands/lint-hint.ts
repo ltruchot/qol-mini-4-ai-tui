@@ -17,7 +17,7 @@ export async function lintHint(ctx: Ctx, names: string[]): Promise<void> {
     [
       "A rewritten skill reads as modified on disk, and its next update conflicts.",
       "Ignore, in every formatter and linter of this project:",
-      ...names.map((name) => `  .claude/skills/${name}/`),
+      ...names.flatMap((name) => [`  .agents/skills/${name}/`, `  .claude/skills/${name}/`]),
       ...(found.length > 0 ? ["Configured here:", ...found] : []),
     ],
     TITLE,

@@ -1,8 +1,8 @@
 import type { CAC } from "cac";
 import pc from "picocolors";
-import { undo } from "../harmonize/undo.ts";
-import { undoLines } from "../harmonize/undo-lines.ts";
-import { planUndo } from "../harmonize/undo-plan.ts";
+import { storeDir } from "../harmonize/backup.ts";
+import { undoLines, stepLine } from "../harmonize/undo-lines.ts";
+import { skillJob } from "../io/skill-job.ts";
 import { intro, outro, print, warn } from "../io/ui.ts";
 import { confirmOrYes } from "../io/prompts/confirm.ts";
 import { hContext, type HOpts } from "./harmonize-ctx.ts";
@@ -18,7 +18,8 @@ export async function runUndo(project: string | undefined, opts: HOpts): Promise
     outro("nothing to undo");
     return 0;
   }
-  const p = await planUndo(ctx.root, harmony, opts.replace === true);
+  const input = { cache: storeDir(ctx.root), lock: ctx.lock, replace: opts.replace === true };
+  const p = skillJob(ctx.root, "previewUndo", input);
   for (const line of undoLines(p)) print([line]);
   if (ctx.dryRun) {
     outro("dry run, nothing written");
@@ -28,7 +29,8 @@ export async function runUndo(project: string | undefined, opts: HOpts): Promise
     outro("nothing written");
     return 0;
   }
-  for (const warning of await undo(ctx.root, p, harmony)) warn(warning);
+  skillJob(ctx.root, "restore", { ...input, plan: p });
+  for (const s of p.steps) if (s.action === "edited" || s.action === "orphan") warn(stepLine(s));
   const kept = p.steps.some((s) => s.action === "edited");
   outro(
     kept

@@ -1,5 +1,4 @@
 import { join } from "node:path";
-import { hashBytes } from "../core/hash/file.ts";
 import { split, withFrontmatter } from "../core/harmonize/fm.ts";
 import type { Artifact, ArtifactKind } from "../core/schema/harmony.ts";
 import { readText } from "./read.ts";
@@ -42,7 +41,7 @@ export async function convertOne(
   );
   const planned =
     guard === "create" || guard === "refresh"
-      ? [plannedFile(kind, root, file, bytes, source, hashBytes(Buffer.from(text)))]
+      ? [plannedFile(kind, root, file, bytes, source, text, current)]
       : [];
   const said = guardNotes(relPath, guard);
   const lossy = md.lossy.map((loss): string => `${relPath}: ${loss}`);

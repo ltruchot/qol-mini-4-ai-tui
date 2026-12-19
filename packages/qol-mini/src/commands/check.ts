@@ -3,7 +3,7 @@ import pc from "picocolors";
 import { managedNames, unmanagedDirs } from "../core/lock/managed.ts";
 import { STATUS_LABEL, type Status } from "../core/status/buckets.ts";
 import { exitCode } from "../core/status/exit-code.ts";
-import { listDirs } from "../io/dirs.ts";
+import { installedDirs } from "../io/dirs.ts";
 import { info, outro, print } from "../io/ui.ts";
 import { loadBank } from "./banks.ts";
 import { checkOne } from "./check-one.ts";
@@ -34,7 +34,7 @@ export async function runCheck(project: string | undefined, opts: Opts): Promise
   }
   print(lines);
   await lintHint(ctx, drifted);
-  const unmanaged = unmanagedDirs(ctx.lock, await listDirs(ctx.p.skills));
+  const unmanaged = unmanagedDirs(ctx.lock, await installedDirs(ctx.p));
   if (unmanaged.length > 0) info(`unmanaged: ${unmanaged.join(", ")}`);
   const code = exitCode(all);
   outro(code === 0 ? pc.green("all good") : pc.red(`exit ${code}`));

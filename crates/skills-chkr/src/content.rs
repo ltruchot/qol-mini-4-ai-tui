@@ -311,7 +311,7 @@ fn off_spec(judged: &Judged<'_>) -> Option<Problem> {
 }
 
 /// The Agent Skills spec's `name` rule.
-fn spec_name(name: &str) -> bool {
+pub(crate) fn spec_name(name: &str) -> bool {
     let length = name.chars().count();
     (1..=64).contains(&length)
         && name

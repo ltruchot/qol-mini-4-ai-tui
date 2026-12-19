@@ -2,6 +2,7 @@ import type { UndoOp } from "../core/schema/harmony.ts";
 import type { Step, UndoPlan } from "./undo-plan.ts";
 
 const opLine = (op: UndoOp): string => {
+  if (op.op === "share") return `restore ${op.path} (${op.from})`;
   if (op.op === "mv") return `mv ${op.to ?? ""} -> ${op.path}`;
   if (op.op === "rmsym") return `symlink ${op.path} -> ${op.to ?? "AGENTS.md"}`;
   if (op.op === "symlink") return `rm ${op.path}`;

@@ -13,8 +13,8 @@ import { builtinAnswers } from "./builtins.ts";
 import { type Bank, findSkill } from "./banks.ts";
 import type { Ctx } from "./context.ts";
 import { externalStatus } from "../catalog/status.ts";
+import { missingAlias } from "../io/project-dir.ts";
 
-// Statuses for one managed skill, tamper check under --frozen
 export async function checkOne(
   ctx: Ctx,
   bank: Bank,
@@ -22,8 +22,9 @@ export async function checkOne(
   entry: LockEntry,
   frozen: boolean,
 ): Promise<Status[]> {
-  if (!ctx.p.global && (await exists(join(configDir(), "skills", name))))
-    warn(`${join(configDir(), "skills", name)} shadows the project skill`);
+  if (!ctx.p.global && missingAlias(ctx.p.root, name)) return ["missing"];
+  const personal = join(configDir(), "skills", name);
+  if (!ctx.p.global && (await exists(personal))) warn(`${personal} shadows the project skill`);
   const pin = bank.pins.get(name);
   if (entry.sourceType === "github" || pin !== undefined)
     return externalStatus(pin, entry, await readSkillDisk(ctx.p, name), frozen);

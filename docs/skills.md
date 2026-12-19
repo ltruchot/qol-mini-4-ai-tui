@@ -7,7 +7,7 @@ templates from `packages/qol-mini/skills/` and an index of third-party documents
 
 | Given | Target |
 |---|---|
-| an argument holding `/` or `\`, or `.` | that project: `<project>/.claude/skills/` |
+| an argument holding `/` or `\`, or `.` | that project: `<project>/.agents/skills/` with links in `.claude/skills/` |
 | no project | the git root above the current directory, else the current directory |
 | `--global` | the Claude Code config dir: `~/.claude/skills/`, or `$CLAUDE_CONFIG_DIR/skills/` |
 
@@ -125,13 +125,15 @@ skipIfExists:
 
 | File | Holds | Commit |
 |---|---|---|
-| `.claude/skills/<name>/` | the rendered skill | yes |
+| `.agents/skills/<name>/` | shared rendered skill | yes |
+| `.claude/skills/<name>` | relative link to the shared skill, or private directory for secret renders | links only |
 | `.claude/qol-mini.lock.json` | per skill: template hash, rendered hash, one hash per file, public answers | yes |
 | `.claude/qol-mini.local.json` | secret answers, mode 0600 | no; the installer adds it to `.claude/.gitignore`, with the skill directory |
 | `~/.cache/qol-mini/templates/` | templates as installed, the base of the merge | — |
 | `~/.cache/qol-mini/backup/` | the previous state of each skill, one slot | — |
 
-A directory under `.claude/skills/` that is not in the lock is never touched
+`harmonize` shares project skills without taking ownership. See [shared skills](harmonize.md#shared-skills).
+The `skills` commands leave directories outside the lock in either root alone
 without `--replace`.
 
 ## Update, per file

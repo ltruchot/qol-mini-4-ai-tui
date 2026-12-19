@@ -1,6 +1,5 @@
 import { exists } from "../io/fs.ts";
-import { lstat, readdir, readlink, readFile } from "node:fs/promises";
-import { basename } from "node:path";
+import { lstat, readdir, readFile } from "node:fs/promises";
 import type { FileKind } from "../core/harmonize/rules.ts";
 
 // Small fs questions the detector asks. A broken symlink is a symlink:
@@ -10,15 +9,6 @@ export async function kind(file: string): Promise<FileKind> {
     return (await lstat(file)).isSymbolicLink() ? "symlink" : "file";
   } catch {
     return "absent";
-  }
-}
-
-// A symlink's target as a basename, the way rules.ts compares it
-export async function target(file: string): Promise<string | undefined> {
-  try {
-    return basename(await readlink(file));
-  } catch {
-    return undefined;
   }
 }
 

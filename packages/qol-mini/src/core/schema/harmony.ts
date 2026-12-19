@@ -23,7 +23,7 @@ export const Artifact = z.object({
 
 // Executed moves in order; undo replays them backwards
 export const UndoOp = z.object({
-  op: z.enum(["mv", "write", "unlink", "symlink", "rmsym", "edit"]),
+  op: z.enum(["mv", "write", "unlink", "symlink", "rmsym", "edit", "share"]),
   hash: z.string().regex(SHA256).optional(),
   mode: z.number().int().optional(),
   path: z.string().min(1),

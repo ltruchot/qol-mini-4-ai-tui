@@ -134,11 +134,22 @@ fn skills(root: &Path, files: &[PathBuf]) -> Result<Vec<Skill>, Error> {
         .collect::<Result<Vec<_>, _>>()?;
     places.sort();
     places.dedup();
-    places
+    let mut found = places
         .into_iter()
         .map(|place| skill(root, place, files))
         .filter_map(Result::transpose)
-        .collect()
+        .collect::<Result<Vec<_>, _>>()?;
+    // Keep the Claude entry for reach and shadowing. A shared directory
+    // contributes one set of content findings and one inventory entry.
+    let mut seen = BTreeSet::new();
+    found.retain(|skill| {
+        let dir = match &skill.link {
+            Some(Link::Inside(target)) => target.clone(),
+            _ => skill.place.dir(),
+        };
+        seen.insert((skill.place.scope.clone(), skill.place.name.clone(), dir))
+    });
+    Ok(found)
 }
 
 /// The skill that `path` makes: its `SKILL.md`, or a symbolic-link folder holding one.
@@ -163,9 +174,13 @@ fn skill(root: &Path, place: Place, listed: &[PathBuf]) -> Result<Option<Skill>,
     let Some(text) = fs::read_optional(&dir.join(SKILL_MD))? else {
         return Ok(None);
     };
-    let link = fs::link_target(&dir)?
-        .map(|_| real(root, &dir))
-        .transpose()?;
+    let link = if fs::link_target(&dir)?.is_some()
+        || fs::link_target(&root.join(place.scope.join(place.root.path())))?.is_some()
+    {
+        Some(real(root, &dir)?)
+    } else {
+        None
+    };
     // The walk lists a linked folder as one entry; only a plain folder's files are in it.
     let mut files = if link.is_some() {
         fs::tree_files(&dir)?

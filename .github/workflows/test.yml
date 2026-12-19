@@ -47,6 +47,7 @@ jobs:
         run: test "$(node --version)" = "v${{ matrix.node }}"
       - run: vp install --frozen-lockfile
       - run: vp run wasm
+      - run: vp run native
       - run: vp check
       - run: vp run lines
       - run: vp run -r test
@@ -69,6 +70,7 @@ jobs:
       - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
       - run: vp install --frozen-lockfile
       - run: vp run wasm
+      - run: vp run native
       - run: vp run -r test
   install-cycle:
     strategy:
@@ -90,6 +92,7 @@ jobs:
       - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
       - run: vp install --frozen-lockfile
       - run: vp run wasm
+      - run: vp run native
       - run: vp run -r build
       - run: node packages/qol-mini/dist/cli.js install --tab-state --warn 120000
       - run: node packages/qol-mini/dist/cli.js install --replace # keeps what is installed
