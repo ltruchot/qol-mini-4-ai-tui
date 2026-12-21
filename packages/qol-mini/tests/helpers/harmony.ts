@@ -14,6 +14,7 @@ export async function harm(
 ): Promise<Run> {
   const scoped = {
     XDG_CACHE_HOME: join(cwd, ".cache"),
+    XDG_CONFIG_HOME: join(cwd, ".config"),
     CLAUDE_CONFIG_DIR: join(cwd, ".home"),
     ...env,
   };

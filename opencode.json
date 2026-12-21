@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "compaction": { "auto": false },
+  "lsp": {
+    "rust": {
+      "command": ["mise", "exec", "--", "rust-analyzer"],
+      "extensions": [".rs"]
+    },
+    "typescript": {
+      "command": ["typescript-language-server", "--stdio"],
+      "extensions": [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"]
+    }
+  }
+}

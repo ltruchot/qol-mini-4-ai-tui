@@ -27,6 +27,6 @@ export function configs(c: Ctx, reads: Reads): SliceOut {
 // Commands and agents, skipped when `--only` selects neither
 export function markdowns(c: Ctx): Promise<MdsOut> {
   if (!c.on("commands") && !c.on("agents"))
-    return Promise.resolve({ planned: [], warnings: [], notes: [] });
-  return convertBoth(c.from, c.lay, c.det, c.lay.root, c.prev, c.replace);
+    return Promise.resolve({ planned: [], warnings: [], notes: [], conflicts: [] });
+  return convertBoth(c);
 }

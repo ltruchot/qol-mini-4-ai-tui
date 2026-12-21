@@ -10,8 +10,9 @@ Claude Code 2.1.277 and later, OpenCode 2.1 and later.
 |---|---|
 | `qol-mini harmonize <project>` | plan the repo, show every move, write it |
 | `qol-mini harmonize <project> --dry-run` | show the plan, write nothing |
-| `qol-mini harmonize <project> --only <slices>` | `rules`, `perm`, `mcp`, `commands`, `agents`, `skills`, comma-separated |
-| `qol-mini harmonize check <project>` | exit 0 in sync, 1 a source changed, 2 a generated file edited or missing, for CI |
+| `qol-mini harmonize <project> --only <slices>` | `rules`, `perm`, `mcp`, `commands`, `agents`, `skills`, `lsp`, comma-separated |
+| `qol-mini harmonize --only lsp` | [Project and user LSP inventory](lsp.md), included by default in run and check; add `--probe` for live diagnostics |
+| `qol-mini harmonize check <project>` | exit 0 in sync, 1 missing lock or pending update, 2 conflict or generated file edited or missing |
 | `qol-mini harmonize undo <project>` | put the repo back, from the lock and the backups; `--dry-run` lists the steps |
 | `qol-mini harmonize scan <roots...>` | list repos to harmonize under each root, write nothing |
 
@@ -20,6 +21,20 @@ kept on the next, `auto` detects again), `--rules pure\|bridge\|symlink`
 (kept on the next run), `--replace`, `--json`, `-y`. An unknown value is an
 error. A project argument works like the skills commands: absent, the git
 root above the current directory.
+
+## What reaches a teammate
+
+`harmonize check` lists Git warnings for root rules, shared Claude Code and
+OpenCode configuration, `.mcp.json`, the lock, recorded artifacts and their
+sources, and skill pairs recorded as `share`. An ignored, untracked or
+uncommitted file can leave another checkout with different behavior. The
+check also flags home directory paths in shared config and rules up to
+2 MiB and absolute, broken or external links at those paths.
+
+The JSON `warnings` array is advisory. Review secrets before adding files.
+The check never stages files, changes ignore rules or prints file contents.
+Local settings are outside this Git check. Git status cannot establish that
+a commit has been pushed or that the other machine has the same tools.
 
 ## Shared skills
 
@@ -162,6 +177,18 @@ or rewrites instructions based on a length warning.
 `check` reports new stale references as `update` after a recorded migration
 or repair. `undo` checks the edited files and their backups before replaying
 any moves. Later edits block this replay unless `--replace` is explicit.
+
+## Switching agents
+
+`check` runs the conversion plan without writing. New permissions, agents and
+commands can require updates even when every locked file matches. Invalid YAML
+in a selected source blocks the run. The conflict names the file and line.
+
+The `gsd-file-manifest.json` files in `.claude/` and `.opencode/` reserve
+agent and command names on both sides, including under `--replace`. If versions
+differ, use the GSD installer from the project root, choose local scope and
+the same release for Claude Code and OpenCode, then run `harmonize check`.
+The kit never runs the installer. Missing manifests limit ownership detection.
 
 ## The lock
 

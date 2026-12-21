@@ -12,6 +12,13 @@ and Cursor. Two scopes:
 - project: skills in `.agents/skills/` with links in `.claude/skills/`; `harmonize` and
   `vitals`, on one repo.
 
+`harmonize` targets 100% compatibility between Claude Code and OpenCode. A teammate
+must be able to switch agents on the same checkout without changing project
+configuration or losing essential capabilities. `check` must surface pending
+conversions and blockers from the full dry run. Report unverified behavior.
+Leave GSD and its installed commands and agents to its installer: diagnose
+version gaps and suggest how to align both installations.
+
 **Purpose, which settles the trade-offs**: a model that is not working is a model you
 could hand something to. Every signal answers *is it running* first: green is
 activity, not rest. Show which session wants you; keep the others busy.

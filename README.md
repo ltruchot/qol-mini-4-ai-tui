@@ -219,7 +219,10 @@ qol-mini harmonize scan ~/workspace          # list repos, write nothing
 | `--references` | repair root `CLAUDE.md` references in Markdown and comment lines; automatic on migration to `pure` |
 | `--extract 2-4,7` | move selected `##` sections by position to `AGENTS.reference.md`, keep the headings and links in `AGENTS.md` |
 | `--reflow` | split long top-level rule bullets at sentence boundaries |
-| `--only rules,perm,mcp,commands,agents,skills` | convert these slices only; a later run completes the rest |
+| `--only rules,perm,mcp,commands,agents,skills,lsp` | select slices; default: all |
+| `--only lsp` | [Project and user LSP inventory](docs/lsp.md), included in `harmonize` and `harmonize check` |
+| `--only lsp --languages rust,typescript --probe` | test the two language servers used by this repository |
+| `--only lsp --probe` | start known PATH servers on temporary files and check for diagnostics |
 | Shared skills | default: one directory per name, one relative symlink for Claude Code; different trees block the run, including `--replace` |
 | Windows | enable directory symlinks and Git `core.symlinks` |
 | `--replace` | settle a CLAUDE.md/AGENTS.md conflict, overwrite a generated file edited by hand, override a stricter legacy permission |

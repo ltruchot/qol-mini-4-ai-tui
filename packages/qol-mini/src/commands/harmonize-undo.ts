@@ -1,5 +1,6 @@
 import type { CAC } from "cac";
 import pc from "picocolors";
+import { KitError } from "../core/errors.ts";
 import { storeDir } from "../harmonize/backup.ts";
 import { undoLines, stepLine } from "../harmonize/undo-lines.ts";
 import { skillJob } from "../io/skill-job.ts";
@@ -11,6 +12,8 @@ import { hContext, type HOpts } from "./harmonize-ctx.ts";
 // generated files restore from their slots or disappear, the lock keeps its
 // skills section. --dry-run lists the steps and writes nothing.
 export async function runUndo(project: string | undefined, opts: HOpts): Promise<number> {
+  if (opts.only !== undefined || opts.probe === true)
+    throw new KitError("undo restores the whole plan");
   intro("qol-mini harmonize undo");
   const ctx = await hContext(opts, project);
   const harmony = ctx.lock.harmonize;

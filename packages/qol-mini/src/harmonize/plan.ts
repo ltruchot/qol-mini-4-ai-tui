@@ -11,7 +11,6 @@ import { planEdits } from "./plan-edits.ts";
 import { planSkills } from "./plan-skills.ts";
 
 export type { PlanOpts } from "./plan-types.ts";
-
 export async function plan(
   root: string,
   opts: PlanOpts,
@@ -30,6 +29,7 @@ export async function plan(
   const reads = await readConfigs(lay);
   const cfg = configs(c, reads);
   const mds = await markdowns(c);
+  cfg.conflicts.push(...mds.conflicts);
   const settings = reads.settings.state === "ok" ? reads.settings.data : undefined;
   const notes = notesFor(det, from, mode, settings, rules.intents);
   const pure = on("rules") && mode === "pure" && det.state !== "none";

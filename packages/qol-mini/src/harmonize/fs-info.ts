@@ -12,9 +12,11 @@ export async function kind(file: string): Promise<FileKind> {
   }
 }
 
-export async function mds(dir: string): Promise<string[]> {
+export async function mds(dir: string, group: string, reserved: string[]): Promise<string[]> {
   if (!(await exists(dir))) return [];
-  return (await readdir(dir)).filter((n) => n.endsWith(".md")).toSorted();
+  return (await readdir(dir))
+    .filter((n) => n.endsWith(".md") && !reserved.includes(`${group}/${n}`))
+    .toSorted();
 }
 
 export async function dirs(dir: string): Promise<string[]> {

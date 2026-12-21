@@ -34,7 +34,7 @@ export type Plan = {
   conflicts: string[];
 };
 
-export const SLICES = ["rules", "perm", "mcp", "commands", "agents", "skills"] as const;
+export const SLICES = ["rules", "perm", "mcp", "commands", "agents", "skills", "lsp"] as const;
 export type Slice = (typeof SLICES)[number];
 
 // `auto` detects the source again; omitting `only` selects every slice.

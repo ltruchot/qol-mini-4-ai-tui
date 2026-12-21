@@ -13,7 +13,7 @@ export function notesFor(
   intents: Intent[],
 ): { notes: string[]; warnings: string[] } {
   const notes: string[] = [];
-  const warnings: string[] = [];
+  const warnings = [...det.markers.warnings];
   if (det.state === "none") notes.push("rules: no rules file, nothing renamed");
   if (det.merged !== null && intents.some((i) => i.content !== undefined))
     notes.push(`rules: ${det.merged.note}`);

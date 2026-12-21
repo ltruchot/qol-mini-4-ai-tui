@@ -11,11 +11,14 @@ use std::{io, path::PathBuf, process::ExitCode};
 mod consumers;
 mod content;
 mod disk;
+mod gsd;
 mod harmony;
 mod journal;
 mod layout;
+mod lsp;
 mod managed;
 mod plan;
+mod portability;
 mod restore;
 mod rules;
 mod transaction;
@@ -29,6 +32,9 @@ fn run() -> io::Result<Value> {
         .ok_or_else(|| io::Error::other("missing project"))?;
     let request: Value = serde_json::from_reader(io::stdin().lock())?;
     match request.get("job").and_then(Value::as_str) {
+        Some("gsd") => return gsd::inventory(&root),
+        Some("lsp") => return lsp::run(&root, &request),
+        Some("portability") => return portability::check(&root, &request),
         Some("rulesState" | "bridge" | "mergeRules" | "detect" | "check" | "rules") => {
             return rules::run(&root, &request);
         }

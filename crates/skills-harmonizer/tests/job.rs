@@ -16,10 +16,14 @@ use tempfile::tempdir;
 
 #[path = "job/content.rs"]
 mod content;
+#[path = "job/gsd.rs"]
+mod gsd;
 #[path = "job/harmony.rs"]
 mod harmony;
 #[path = "job/managed.rs"]
 mod managed;
+#[path = "job/portability.rs"]
+mod portability;
 
 const A: &str = ".agents/skills";
 const C: &str = ".claude/skills";

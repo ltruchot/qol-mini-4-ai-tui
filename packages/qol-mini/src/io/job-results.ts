@@ -9,6 +9,9 @@ import type { Merged } from "../core/harmonize/rules-merge.ts";
 import type { Row } from "../harmonize/check.ts";
 
 export type Results = {
+  gsd: { names: string[]; warnings: string[] };
+  portability: string[];
+  lsp: { lines: string[]; rows: unknown[]; code: number };
   snapshot: null;
   restoreBackup: null;
   update: WireAction[];
