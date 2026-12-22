@@ -269,7 +269,7 @@ Thresholds: `--warn`, `--alert`, or `CC_CONTEXT_WARN` / `CC_CONTEXT_ALERT` in th
 
 | Terminal | Sound source |
 |---|---|
-| Orca | Orca → Settings → Notifications; both agents skip kit playback, even if system notifications fail |
+| Orca | Orca → Settings → Notifications; both agents skip kit playback |
 | VS Code, Cursor and other terminals | `~/.claude/sounds/needs-you.wav` for input, `done.wav` for completion or manual `/compact` |
 | OpenCode | one completion per visible parent session and user message after 800 ms of quiet; skip running children |
 | Claude Code | a final question triggers `needs-you`; background tasks and scheduled work suppress completion |
