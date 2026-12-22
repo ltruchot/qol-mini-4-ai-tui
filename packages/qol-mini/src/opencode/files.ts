@@ -6,6 +6,8 @@ export const PLUGIN_FILES = [
   `${PLUGIN_DIR}/index.js`,
   `${PLUGIN_DIR}/tui.js`,
   `${PLUGIN_DIR}/shared.js`,
+  `${PLUGIN_DIR}/audio.js`,
+  `${PLUGIN_DIR}/players.js`,
 ];
 export const KAIZEN_COMMAND = "commands/kaizen.md";
 

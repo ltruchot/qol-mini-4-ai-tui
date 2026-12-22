@@ -5,6 +5,7 @@
 // is deliberately not wired.
 import { Plugin } from "@opencode/plugin/tui";
 import { compactionPasses, configured, optedOut, writeMarker } from "./shared.js";
+import { wireAudio } from "./audio.js";
 
 const HELD_TITLE = "Compaction held back";
 const HELD_BODY = "This session's friction has not been reviewed.\nRun /kaizen to review it, then /compact again.";
@@ -18,6 +19,7 @@ export default Plugin.define({
       return route.type === "session" ? route.sessionID : undefined;
     };
     const dirOf = (sessionID) => data.session.get(sessionID)?.location?.directory ?? "";
+    const stopAudio = wireAudio(data, active);
     const paint = (sessionID, state) => {
       if (sessionID !== active()) return;
       const dir = dirOf(sessionID);
@@ -89,5 +91,6 @@ export default Plugin.define({
         },
       ],
     }));
+    return stopAudio;
   },
 });

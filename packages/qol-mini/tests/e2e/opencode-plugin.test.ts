@@ -22,7 +22,7 @@ test("--no-sounds unwinds the attention block, --no-kaizen takes the command", a
 });
 
 test("the shipped plugin parses: node --check on every face", async () => {
-  for (const file of ["index.js", "tui.js", "shared.js"]) {
+  for (const file of ["index.js", "tui.js", "shared.js", "audio.js", "players.js"]) {
     const run = await execa("node", ["--check", join(SHIPPED, file)]);
     expect(run.exitCode).toBe(0);
   }

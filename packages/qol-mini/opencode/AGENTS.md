@@ -14,6 +14,13 @@ Sources: `packages/qol-mini/opencode/` (the plugin, shipped as-is) and
   else `~/.config/opencode`. The tests isolate it through `XDG_CONFIG_HOME`.
 - `cli.json` accepts documented keys only: `attention.sound`,
   `attention.sounds`, `terminal.title`. Never write another one.
+- Orca owns notifications in its terminals. Skip audio subscriptions there.
+  The plugin plays the shared WAVs elsewhere, via Windows on WSL with PowerShell
+  interop. Keep `attention.sound` false: it applies to every terminal. Even a silent file
+  starts the native audio engine (OpenCode `bd15a6c2`, `packages/tui/src/audio.ts`).
+  One completion per session and user message. Wait 800 ms after the last
+  success, cancel on resume, and skip parents with running direct children.
+  Claim the sound across plugin copies before launching a player.
 - A delivered slash command stays active on disk, unlike an unwired hook:
   turning kaizen off removes `commands/kaizen.md` (`stale` in the OpenCode
   plan).

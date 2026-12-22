@@ -24,10 +24,8 @@ function sounds(claude: string): Record<string, string> {
   };
 }
 
-// The cli.json this install wants, merged onto what is already there. Only the
-// keys the kit manages are touched: a user's theme, keybinds and notifications
-// survive. `terminal.title` is ours only while the marker paints the title:
-// never on Windows, which has no /dev/tty for the plugin to write it to.
+// The plugin selects playback per terminal. Native TUI audio is global.
+// Keep notification settings and release the title where there is no /dev/tty.
 export function cliFor(
   chosen: Chosen,
   claude: string,
@@ -36,7 +34,7 @@ export function cliFor(
 ): Settings {
   const data = structuredClone(current);
   const attention = block(data, "attention");
-  if (chosen.sounds) Object.assign(attention, { sound: true, sounds: sounds(claude) });
+  if (chosen.sounds) Object.assign(attention, { sound: false, sounds: sounds(claude) });
   else {
     delete attention["sound"];
     delete attention["sounds"];

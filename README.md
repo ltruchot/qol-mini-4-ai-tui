@@ -13,7 +13,7 @@ you, or idle.
 | | |
 |---|---|
 | **Context gauge** | `Opus 5 (1M context) high ▓▓▓▓░░░░░░ 88/200k · my-project` — green, orange at 100k, red at 200k; the config dir appended when `CLAUDE_CONFIG_DIR` is not `~/.claude` |
-| **Sounds** | two rising notes: the agent waits on you · one low note: turn over |
+| **Sounds** | two rising notes: input needed · one low note: turn over · Orca handles its own notifications |
 | **Tab marker** (VS Code, Cursor, opt-in) | `🟢 my-project` working · `🔴 my-project` blocked on you · `🟡 my-project` idle |
 | **Kaizen** | `/compact` refuses until you run `/kaizen`, a review of what this session got wrong |
 | **Skills, per project** | `qol-mini skills install qa-pr ./my-project` — placeholders filled, local edits merged on update |
@@ -101,7 +101,7 @@ Each option changes one thing and keeps the rest as installed.
 | | |
 |---|---|
 | `--statusline` / `--no-statusline` | gauge (default on) |
-| `--sounds` / `--no-sounds` | sounds (default on) |
+| `--sounds` / `--no-sounds` | kit sounds (default on outside Orca) |
 | `--kaizen` / `--no-kaizen` | compaction review (default on) |
 | `--tab-state` / `--no-tab-state` | tab marker (default off, see [its cost](#tab-marker)) |
 | `--warn N` / `--alert N` | gauge thresholds (100000 / 200000) |
@@ -161,28 +161,14 @@ Removes what was installed, nothing else.
 
 ## OpenCode
 
-One install wires both agents with one feature set: each option below applies
-to both, and the kaizen tokens, the sounds and the opt-out file are shared.
-
 | Feature | In Claude Code | In OpenCode |
 |---|---|---|
 | Skills | `.claude/skills/<name>` links to `.agents/skills/<name>`; `/name` | `.agents/skills/<name>`; loaded by the agent or `@name` |
 | `/kaizen` | the skill's command | `commands/kaizen.md`, delivered into the OpenCode config dir |
 | `/compact` gate | a `PreCompact` hook | the plugin's `/compact` entry, held back until `/kaizen` ran; the built-in entry is beyond a plugin and compacts ungated |
-| Sounds | a hook plays `~/.claude/sounds` | `attention` in `cli.json`, playing the same files |
-| Tab marker | a hook emits the title sequence | the plugin emits it on `/dev/tty`; `terminal.title` is set to `false` |
-| Context gauge | the status line | not ported: the TUI footer shows context already |
-
-Delivered into `~/.config/opencode/`: `plugins/qol-mini/` (two faces, loaded
-by the service and the TUI), `commands/kaizen.md`, and the `cli.json` merge.
-Several plugin copies can be live at once and see one compaction event: the
-first to claim the event through a marker in the state dir sends the one
-reminder. Features are read from the Claude Code `settings.json`: the two agents
-always show the same set. The service watches the plugin dir: changed
-files reload hot, no restart.
-
-Not ported: the context gauge, the sounds, and the tab marker on Windows
-(no `/dev/tty`).
+| [Sounds](#sounds) outside Orca | hook | TUI plugin; `attention.sound: false` prevents duplicate playback |
+| Tab marker | a hook emits the title sequence | `/dev/tty` and `terminal.title: false`; unavailable on native Windows |
+| Context gauge | the status line | OpenCode's own footer |
 
 ## Harmonize
 
@@ -196,7 +182,7 @@ qol-mini harmonize /path/to/my-project --dry-run
 qol-mini harmonize /path/to/my-project --only rules   # one slice first
 qol-mini harmonize /path/to/my-project --references --dry-run
 qol-mini harmonize /path/to/my-project --extract 2-4,7 --reflow --dry-run
-qol-mini harmonize check /path/to/my-project  # exit 0 in sync, 1 update, 2 drift
+qol-mini harmonize check /path/to/my-project  # 0 in sync, 1 update or missing lock, 2 drift or conflict
 qol-mini harmonize undo /path/to/my-project --dry-run
 qol-mini harmonize scan ~/workspace          # list repos, write nothing
 ```
@@ -222,7 +208,9 @@ qol-mini harmonize scan ~/workspace          # list repos, write nothing
 | `--only rules,perm,mcp,commands,agents,skills,lsp` | select slices; default: all |
 | `--only lsp` | [Project and user LSP inventory](docs/lsp.md), included in `harmonize` and `harmonize check` |
 | `--only lsp --languages rust,typescript --probe` | test the two language servers used by this repository |
-| `--only lsp --probe` | start known PATH servers on temporary files and check for diagnostics |
+| `--only lsp --probe` | check diagnostics directly from servers on `PATH`; agent usage remains unverified |
+| `check` | compare the lock and dry run; report pending conversions, invalid YAML and Git portability warnings |
+| GSD | skip agents and commands listed in either installer manifest; report version differences |
 | Shared skills | default: one directory per name, one relative symlink for Claude Code; different trees block the run, including `--replace` |
 | Windows | enable directory symlinks and Git `core.symlinks` |
 | `--replace` | settle a CLAUDE.md/AGENTS.md conflict, overwrite a generated file edited by hand, override a stricter legacy permission |
@@ -279,24 +267,16 @@ Thresholds: `--warn`, `--alert`, or `CC_CONTEXT_WARN` / `CC_CONTEXT_ALERT` in th
 
 ## Sounds
 
-| File | Fires on |
+| Terminal | Sound source |
 |---|---|
-| `needs-you.wav` | permission prompt, question, choice, usage-limit wait that needs your Enter |
-| `done.wav` | end of a turn, end of a manual `/compact`. Silent while a subagent or background task keeps the session busy |
-
-A turn that ends on a question plays `needs-you`, not `done`.
-
-**Own sounds**: drop a `.wav` (or ogg, flac, mp3, m4a, aiff) named `needs-you` or
-`done` into `~/.claude/sounds/`. Back to the defaults:
-delete the file, then `qol-mini install`: a missing sound is created, an existing
-one is never rewritten.
-
-**Nothing plays?** Linux and WSL need one of `paplay`, `pw-play`, `aplay`,
-`ffplay`, `mpv`, `play`. Test with `paplay ~/.claude/sounds/done.wav`. On WSL,
-check the Windows volume mixer. macOS uses `afplay`, Windows PowerShell's `Media.SoundPlayer`.
-
-Why a hook: the VS Code and Cursor terminals get no built-in Claude Code
-notification, and the built-in bell cannot tell "waiting on you" from "done".
+| Orca | Orca → Settings → Notifications; both agents skip kit playback, even if system notifications fail |
+| VS Code, Cursor and other terminals | `~/.claude/sounds/needs-you.wav` for input, `done.wav` for completion or manual `/compact` |
+| OpenCode | one completion per visible parent session and user message after 800 ms of quiet; skip running children |
+| Claude Code | a final question triggers `needs-you`; background tasks and scheduled work suppress completion |
+| Linux | `paplay`, `pw-play`, `aplay`, `ffplay`, `mpv` or `play` |
+| WSL | OpenCode uses `powershell.exe` when available; otherwise Linux players. Claude Code uses Linux players |
+| macOS / Windows | `afplay` / PowerShell `Media.SoundPlayer` |
+| Replace / restore | replace either WAV; delete it and run `qol-mini install` to restore it |
 
 ## Tab marker
 
@@ -490,7 +470,7 @@ asks the same file the same questions: one opt-out covers both agents.
 └── settings.json               statusLine + hooks, merged
 
 ~/.config/opencode/
-├── plugins/qol-mini/           index.js (service), tui.js (TUI), shared.js
+├── plugins/qol-mini/           index.js (service), tui.js (TUI), shared.js, audio.js, players.js
 ├── commands/kaizen.md          the /kaizen command
 └── cli.json                    attention sounds + terminal.title, merged
 

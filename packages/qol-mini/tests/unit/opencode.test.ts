@@ -21,7 +21,7 @@ test("the config dir follows XDG_CONFIG_HOME as OpenCode does, else ~/.config", 
 test("sounds on: attention names the kit's wavs, the title is released to OpenCode when off", () => {
   const merged = cliFor(on, "/c", user, "linux");
   const attention = merged["attention"] as Record<string, unknown>;
-  expect(attention["sound"]).toBe(true);
+  expect(attention["sound"]).toBe(false);
   expect(attention["notifications"]).toBe(true);
   expect(attention["volume"]).toBe(0.4);
   expect(attention["sounds"]).toMatchObject({

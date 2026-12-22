@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
-import { playerFor } from "../../src/kit/hooks/players.ts";
+import { playerFor } from "../../opencode/players.js";
 import { soundName } from "../../src/kit/hooks/sound.ts";
 import { generateSounds } from "../../src/kit/sounds.ts";
 import { wav } from "../../src/kit/wav.ts";

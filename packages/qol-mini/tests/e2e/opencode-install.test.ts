@@ -15,7 +15,7 @@ test("the opencode target: created, idempotent, refused when edited, --replace r
   expect(first.out).toContain("opencode service restart");
   const cli = await readJson(dir, "cli.json");
   expect(cli["terminal"]).toStrictEqual({ title: false });
-  expect(await readdir(join(dir, "plugins/qol-mini"))).toHaveLength(4);
+  expect(await readdir(join(dir, "plugins/qol-mini"))).toHaveLength(6);
 
   const again = await kit(target, ["install", "--tab-state"]);
   expect(again.out).toContain("Nothing changed");

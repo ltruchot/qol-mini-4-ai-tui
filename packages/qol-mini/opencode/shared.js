@@ -35,10 +35,11 @@ export function configured() {
     const ours = JSON.stringify(data.hooks ?? {}).replaceAll("\\\\", "/");
     return {
       tabs: ours.includes("hooks/tab-state."),
+      sounds: ours.includes("sounds/play."),
       kaizen: ours.includes("hooks/precompact-kaizen."),
     };
   } catch {
-    return { tabs: false, kaizen: false };
+    return { tabs: false, kaizen: false, sounds: false };
   }
 }
 

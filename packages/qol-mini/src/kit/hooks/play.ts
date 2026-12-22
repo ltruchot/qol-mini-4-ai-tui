@@ -3,13 +3,14 @@
 //
 // Usage: play.js <sound-name>
 import { optedOut } from "./optout.ts";
+import { inOrca } from "../../../opencode/players.js";
 import { readPayload, text } from "./payload.ts";
 import { findSound, play, soundName } from "./sound.ts";
 
 try {
   const event = readPayload();
   const wanted = process.argv[2];
-  if (wanted !== undefined && !optedOut(text(event, "cwd"), "sounds")) {
+  if (!inOrca() && wanted !== undefined && !optedOut(text(event, "cwd"), "sounds")) {
     const name = soundName(wanted, event);
     const sound = name === null ? undefined : findSound(name);
     if (sound !== undefined) play(sound);

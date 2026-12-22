@@ -3,7 +3,7 @@ import { statSync } from "node:fs";
 import { join } from "node:path";
 import { configDir } from "../../io/config-dir.ts";
 import type { Payload } from "./payload.ts";
-import { playerFor } from "./players.ts";
+import { playerFor } from "../../../opencode/players.js";
 import { endsOnQuestion, pausedOnBackground } from "./turn.ts";
 
 // Any of these is accepted: replacing a sound is dropping a file in
