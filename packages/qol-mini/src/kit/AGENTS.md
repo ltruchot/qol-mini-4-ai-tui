@@ -48,7 +48,7 @@ OpenCode faces of the same features are ruled in `packages/qol-mini/opencode/AGE
   Then only those are off. Every hook passes its own feature to `optedOut()`.
 - With `kaizen` off and `tab` on, `precompact-kaizen --marker` still emits green on
   `PreCompact`: it is the only emitter registered there.
-- Skills are outside the opt-out: nothing of theirs runs in a hook.
+- The gate and reminder require a project `kaizen` file. Hooks never execute skill content.
 - The status line is not in the opt-out: a project that wants another one sets
   `statusLine` in its own settings, which outranks ours.
 
@@ -144,15 +144,12 @@ OpenCode faces of the same features are ruled in `packages/qol-mini/opencode/AGE
 - The installer reads the bundles from `dist/`: build before `install` from a clone.
 - Every delivered file is created if missing, left if identical, and if different
   **nothing at all is written** and the files are named. `--replace` overwrites.
-  One exception: a file that differs only by the quoted node path (the kaizen
-  `SKILL.md` names `process.execPath`) is rewritten without `--replace`.
 - `settings.json` is written, with a `.bak-` copy, only when the merge changes it.
   Same for `uninstall`. Every config write is a temp file then a rename
   (`writeFileAtomic`); a symlinked file is written at its target.
 - `uninstall` cleans `settings.json` and `cli.json` before it removes a file: a
   config that fails to parse stops it with every hook still pointing at its
-  script. A sound or the kaizen `SKILL.md` that differs from what install
-  delivers is kept and named.
+  script. A sound that differs from what install delivers is kept and named.
 - Sound files are never regenerated: users drop their own.
 - Options overlay `installedState()`: `--replace` alone keeps the installed options.
   With nothing of ours in `settings.json`, the base is the defaults. `--defaults` is
@@ -164,12 +161,11 @@ OpenCode faces of the same features are ruled in `packages/qol-mini/opencode/AGE
 - Superseded files are removed last, after `settings.json` is written. A running
   session reloads hooks through a file watcher, after a delay: until then it calls
   the handlers it holds, on files that are gone. `install` says so when it removes one.
-- A restart is named in two cases only: the `env` block changed, or `skills/` did
-  not exist before the run.
+- A new Claude Code session is needed only for changes to the `env` block.
 - An editor `settings.json` is JSONC: insert the key textually, never parse and
   reserialize.
-- The global `install` renders `kaizen` with the same code and delivers it under
-  the installer's file rule, with no lock entry.
+- `install` states the project-only skill policy. Leave personal skill directories
+  alone even under `--replace` and `uninstall`.
 - Hook paths are written with backslashes: `isOurs()` normalizes separators before
   matching.
 

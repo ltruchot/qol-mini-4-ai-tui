@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { GREEN, hook, kit, type Settings, settings } from "../helpers/kit.ts";
@@ -25,14 +24,10 @@ test("one marker per event, exec form, and the delivered hooks run alone", async
     expect(wired(data, event)).toStrictEqual([" working"]);
   expect(data.hooks?.["Stop"]?.[0]?.hooks[0]?.command).toBe(process.execPath);
 
-  const skill = await readFile(join(target, "skills/kaizen/SKILL.md"), "utf8");
-  const release = `"${process.execPath}" "${join(target, "hooks/precompact-kaizen.mjs")}" --release`;
-  expect(skill).toContain(release);
-  expect(skill).not.toContain("{{");
-  const event = JSON.stringify({ cwd: "/tmp/demo" });
+  const event = JSON.stringify({ cwd: target });
   expect((await hook(script(data, "UserPromptSubmit"), ["working"], event)).out).toContain(GREEN);
   const env = { env: { CLAUDE_CONFIG_DIR: target } };
-  expect((await hook(script(data, "PreCompact"), [], event, env)).code).toBe(2);
+  expect((await hook(script(data, "PreCompact"), [], event, env)).code).toBe(0);
   expect((await hook(script(data, "Stop"), ["done"], event, env)).code).toBe(0);
   const line = await hook(join(target, "statusline-context.mjs"), [], event);
   expect(line.out).toContain("/200k");

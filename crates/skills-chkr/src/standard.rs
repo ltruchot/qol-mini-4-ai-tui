@@ -331,7 +331,6 @@ mod tests {
         findings(&Snapshot {
             skills: vec![skill],
             files: Vec::new(),
-            user: None,
         })
     }
 
@@ -392,7 +391,6 @@ mod tests {
         let all = findings(&Snapshot {
             skills: vec![skill],
             files: Vec::new(),
-            user: None,
         });
         assert_eq!(one(&all, "SK16").verdict(), Verdict::Pass);
     }

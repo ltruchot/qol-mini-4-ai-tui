@@ -130,6 +130,15 @@ pub fn canonical(path: &Path) -> Result<PathBuf, Error> {
     std::fs::canonicalize(path).map_err(|source| read_error(path, source))
 }
 
+/// Whether an existing skill path resolves inside the selected project.
+///
+/// # Errors
+///
+/// Returns an error if the path cannot be inspected or resolved.
+pub fn project_path(root: &Path, path: &Path) -> Result<bool, Error> {
+    Ok(exists(path)? && canonical(path)?.starts_with(canonical(root)?))
+}
+
 /// The current user's home directory, when the platform defines one.
 #[must_use]
 pub fn home_dir() -> Option<PathBuf> {

@@ -154,7 +154,11 @@ fn exists(path: &Path) -> Result<bool, Error> {
 fn kaizen_skill(root: &Path) -> Result<Option<PathBuf>, Error> {
     skill_files("kaizen")
         .map(|relative| {
-            fs::read_optional(&root.join(&relative)).map(|found| found.map(|_| relative))
+            let file = root.join(&relative);
+            if !fs::project_path(root, &file)? {
+                return Ok(None);
+            }
+            fs::read_optional(&file).map(|found| found.map(|_| relative))
         })
         .find_map(Result::transpose)
         .transpose()

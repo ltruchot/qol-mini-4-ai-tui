@@ -174,18 +174,17 @@ read `.claude/skills/`), then ask your agent to review `AGENTS.md`.
 
 ```sh
 qol-mini vitals skills /path/to/repo              # exit 0: no fail · 1: a probe failed · 2: cannot read
-qol-mini vitals skills /path/to/repo --repo-only  # CI: skip the parent directories and home
+qol-mini vitals skills /path/to/repo --repo-only  # same project scope
 ```
 
 **TL;DR**
 
 - [x] Project skills exist where both agents load them: `.claude/skills/<name>/SKILL.md`
   (`SK01`, `SK02`, `SK04`, `SK05`)
-- [x] One copy per name, in the repository and against personal skills (`SK03`, `SK15`)
+- [x] One copy per name within the repository (`SK03`)
 - [x] Frontmatter that both agents parse, a description to match, within length, a valid
   name (`SK06`–`SK10`)
 - [x] Body under 500 lines, and every relative link resolves (`SK11`, `SK12`)
-- [x] User scope: skill roots above the repository that only OpenCode reads (`SK14`)
 - [x] Fields an agent reads, `compatibility` within 500 chars (`SK16`, `SK17`)
 - [x] Scripts named in `SKILL.md`, package commands pinned, injected commands
   pre-approved (`SK18`–`SK20`)
@@ -201,8 +200,7 @@ places: Claude Code loads `.claude/skills/` only, from the working directory up 
 repository root; OpenCode also loads `.agents/skills/` and `.opencode/skill(s)/`, from every
 directory up to `/`, and never the nested roots below its working directory. They also read
 different frontmatter fields and react differently to the same YAML mistake. The gate checks
-where each skill lives, its frontmatter, sizes, and links, and, as user-scope findings that
-never fail the gate, the skill roots above the repository
+only project skills: location, frontmatter, sizes and links
 ([ADR 0008](adr/0008-a-gate-is-probes-plus-a-review-skill.md#the-skills-gate),
 whose facts `C`, `S`, and `O` the Source column cites).
 
@@ -221,8 +219,7 @@ whose facts `C`, `S`, and `O` the Source column cites).
 | `SK11` | lines | warn above 500 | C13, S3 |
 | `SK12` | references | fail: a relative link, outside code, to a file that does not exist | S3 |
 | `SK13` | skill inventory | lists every skill | - |
-| `SK14` | user scope: skill roots only OpenCode reads | warn: in a parent directory, or `~/.agents/skills`, `~/.config/opencode/skill(s)` | C3, O1, O3 |
-| `SK15` | user scope: personal skills that shadow project ones | warn: Claude Code runs the personal copy, OpenCode the project one; pass for the kit's two copies of one bank skill (in the qol-mini lock, same `name` and `description`) | C5, O10 |
+| `SK14`, `SK15` | reserved | always `n/a`; no parent or personal skill inventory | [ADR 0015](adr/0015-skills-stay-in-the-project.md) |
 | `SK16` | fields an agent reads | warn: a frontmatter key outside the Claude Code reference, which both agents ignore without an error | C19 |
 | `SK17` | `compatibility` | warn above 500 chars, or a list or a map | S5, C22 |
 | `SK18` | scripts are named | warn: a file under `scripts/` whose name `SKILL.md` never holds | S6 |

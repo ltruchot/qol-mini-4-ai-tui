@@ -2,7 +2,7 @@ import type { CAC } from "cac";
 import pc from "picocolors";
 import { print } from "../io/ui.ts";
 import { loadBank } from "./banks.ts";
-import { type GlobalOpts, loadContext } from "./context.ts";
+import { type ProjectOpts, loadContext } from "./context.ts";
 import { cmdIntro } from "./intro.ts";
 import { listRows, type Row } from "./list-rows.ts";
 
@@ -21,7 +21,7 @@ function format(rows: Row[]): string[] {
   );
 }
 
-export async function runList(project: string | undefined, opts: GlobalOpts): Promise<void> {
+export async function runList(project: string | undefined, opts: ProjectOpts): Promise<void> {
   const ctx = await loadContext(opts, project);
   const rows = await listRows(ctx, await loadBank());
   if (ctx.json) {
@@ -33,9 +33,5 @@ export async function runList(project: string | undefined, opts: GlobalOpts): Pr
 }
 
 export function register(cli: CAC): void {
-  cli
-    .command("list [project]", "Show shipped and installed skills")
-    .alias("ls")
-    .option("--global", "Act on the Claude Code config dir")
-    .action(runList);
+  cli.command("list [project]", "Show shipped and installed skills").alias("ls").action(runList);
 }

@@ -15,7 +15,7 @@ you, or idle.
 | **Context gauge** | `Opus 5 (1M context) high ▓▓▓▓░░░░░░ 88/200k · my-project` — green, orange at 100k, red at 200k; the config dir appended when `CLAUDE_CONFIG_DIR` is not `~/.claude` |
 | **Sounds** | two rising notes: input needed · one low note: turn over · Orca handles its own notifications |
 | **Tab marker** (VS Code, Cursor, opt-in) | `🟢 my-project` working · `🔴 my-project` blocked on you · `🟡 my-project` idle |
-| **Kaizen** | `/compact` refuses until you run `/kaizen`, a review of what this session got wrong |
+| **Kaizen** | manual `/compact` waits for a review in projects with the `kaizen` skill |
 | **Skills, per project** | `qol-mini skills install qa-pr ./my-project` — placeholders filled, local edits merged on update |
 | **Harmonize, per repo** | `qol-mini harmonize /path/to/repo` — one repo, both agents: rules, permissions, commands, agents, MCP |
 | **Vitals, per repo** | `qol-mini vitals /path/to/repo` — read-only audit of the rules file and the skills, as each agent loads them; exit 1 when a probe fails |
@@ -84,7 +84,7 @@ pnpm dlx qol-mini vitals . --repo-only
 
 | `qol-mini install` asks | When |
 |---|---|
-| four yes/no questions: gauge, sounds, kaizen, tab marker | no option and a real console |
+| four yes/no questions: gauge, sounds, project Kaizen gate, tab marker | no option and a real console |
 | two numbers: the orange and the red threshold | the gauge answered yes |
 | nothing | any option, or a stdin that is not a console |
 
@@ -102,7 +102,7 @@ Each option changes one thing and keeps the rest as installed.
 |---|---|
 | `--statusline` / `--no-statusline` | gauge (default on) |
 | `--sounds` / `--no-sounds` | kit sounds (default on outside Orca) |
-| `--kaizen` / `--no-kaizen` | compaction review (default on) |
+| `--kaizen` / `--no-kaizen` | compaction gate and reminder where the project provides `kaizen` (default on) |
 | `--tab-state` / `--no-tab-state` | tab marker (default off, see [its cost](#tab-marker)) |
 | `--warn N` / `--alert N` | gauge thresholds (100000 / 200000) |
 | `--defaults` | every default, no questions |
@@ -164,8 +164,8 @@ Removes what was installed, nothing else.
 | Feature | In Claude Code | In OpenCode |
 |---|---|---|
 | Skills | `.claude/skills/<name>` links to `.agents/skills/<name>`; `/name` | `.agents/skills/<name>`; loaded by the agent or `@name` |
-| `/kaizen` | the skill's command | `commands/kaizen.md`, delivered into the OpenCode config dir |
-| `/compact` gate | a `PreCompact` hook | the plugin's `/compact` entry, held back until `/kaizen` ran; the built-in entry is beyond a plugin and compacts ungated |
+| Project Kaizen | `/kaizen` | ask the agent to follow `.claude/skills/kaizen/SKILL.md` |
+| `/compact` gate | a `PreCompact` hook | the plugin's `/compact` entry waits for review; the built-in entry compacts ungated |
 | [Sounds](#sounds) outside Orca | hook | TUI plugin; `attention.sound: false` prevents duplicate playback |
 | Tab marker | a hook emits the title sequence | `/dev/tty` and `terminal.title: false`; unavailable on native Windows |
 | Context gauge | the status line | OpenCode's own footer |
@@ -249,7 +249,7 @@ qol-mini vitals /path/to/my-project --fix        # run them, audit again
 | Exit status | 0 no repository probe failed · 1 one failed · 2 the repository cannot be read; with several gates, the highest |
 | Output | one line per probe, `[pass\|warn\|fail\|n/a] ID evidence: message`, a `fix:` line under a `warn` or a `fail`, a `run:` line when a `qol-mini` command applies the fix, a summary per gate |
 | `--fix` | runs each `run:` command once (`harmonize`, `skills install`), then audits again; exit status of that audit, 1 at least when a command refused |
-| Scopes | repository probes set the exit status; user-scope probes (parent directories, home) report only; `--repo-only` skips them |
+| Scopes | skills: project only; rules: `--repo-only` skips advisory checks outside the repository |
 | Gate or path | a first word naming a gate picks it: `skills` is the gate, `./skills` the directory |
 | Review | `qol-mini skills install agents-md-review skills-review /path/to/my-project`; at most five `ADD`, `CUT`, `MOVE`, `REWORD` edits, advisory, applied on a yes |
 | Runtime | Rust probes built for `wasm32-wasip1`, run by the CLI: no binary per platform, no dependency |
@@ -316,21 +316,18 @@ Not possible: coloring the tab icon. VS Code exposes no sequence for it
 
 ## Kaizen
 
-`/compact` stops:
-
-```
-Compaction held back: this session's friction has not been reviewed.
-Run /kaizen to review it, then /compact again.
+```sh
+qol-mini skills install kaizen .  # enable review in this project
 ```
 
-| Step | `/kaizen` does |
+| Step | Project Kaizen |
 |---|---|
 | 1 | updates `TODO.md`, an index under 100 lines: where the session stopped, one line per item left; an item that needs context gets `todo/<slug>.md`; done items and their files are removed, links checked |
 | 2 | proposes at most three items, one message each, in an ASCII block with a one-sentence TLDR: `ADD` a line it had to work around the lack of, `CUT` one that earns nothing, `MOVE` one loaded at the wrong moment, `REWORD` one it misread; you answer yes or no; none is normal |
 | 3 | proposes the handoff lines at the top of the rules file (`AGENTS.md`, else `CLAUDE.md`), the split of an oversized `TODO.md`, and a merge of `SESSION_STATE`-style files |
 | 4 | releases the block: `/compact` goes through, once |
 
-After any compaction, the agent is told to read `TODO.md` when it exists: a
+With project Kaizen enabled, the agent is told to read `TODO.md` after compaction when it exists: a
 `SessionStart` hook in Claude Code, a reminder from the plugin in OpenCode.
 
 Automatic compaction is never blocked. Skip a review: `npx qol-mini kaizen release`, from the
@@ -364,7 +361,8 @@ qol-mini skills update --fleet ./one ./two --dry-run
 |---|---|
 | Project argument | any argument holding `/` or `\`, or `.`; none: the git root above the current directory |
 | `--cwd <dir>` | the directory a relative project, or the git root lookup, starts from |
-| `--global` | the Claude Code config dir instead of a project |
+| Scope | project only; the kit never installs, scans, tracks or removes global skills |
+| Existing personal copies | agents can still load them; move conflicting copies out of the agent's skill directories yourself |
 | `{{NAME}}` in a skill | asked once, then read from the lock; `QOL_MINI_ANSWER_<NAME>` answers without a prompt |
 | A native skill you edited | three-way merge; conflict markers when both sides changed a line; `--conflict rej\|ours\|theirs` |
 | [Third-party documents](docs/skills.md#third-party-catalog) | GitHub commit, license, checksums; local changes block replacement unless `--replace` |
@@ -436,7 +434,7 @@ mkdir -p <project>/.claude && touch <project>/.claude/qol-mini-off
 | `/compact` | never held back |
 | after a compaction | nothing is injected |
 | tab marker, sounds | silent |
-| `/kaizen` | still runs if you type it |
+| Project `kaizen` | still available on request |
 | status line | still this one, unless the project sets its own `statusLine` |
 
 Sessions started below the file are covered too. Remove the file to undo.
@@ -464,14 +462,12 @@ asks the same file the same questions: one opt-out covers both agents.
 ├── statusline-context.mjs
 ├── hooks/tab-state.mjs
 ├── hooks/precompact-kaizen.mjs
-├── skills/kaizen/SKILL.md
 ├── sounds/{play.mjs,needs-you.wav,done.wav,silent.wav}
 ├── state/                      kaizen tokens, one per project directory
 └── settings.json               statusLine + hooks, merged
 
 ~/.config/opencode/
-├── plugins/qol-mini/           index.js (service), tui.js (TUI), shared.js, audio.js, players.js
-├── commands/kaizen.md          the /kaizen command
+├── plugins/qol-mini/           index.js (service), tui.js (TUI), shared.js, project.js, audio.js, players.js
 └── cli.json                    attention sounds + terminal.title, merged
 
 <project>/.agents/skills/<name>/  shared skill files
@@ -515,7 +511,7 @@ Release: [docs/release.md](docs/release.md).
 | CI: Linux | the Rust gates' own chain: tests, container tests, branch coverage |
 | WSL2 | `qol-mini vitals` against the native binaries: same output and exit status on six trees, both gates, both scopes |
 | WSL2, VS Code, a live session | the tab marker, the sounds, `/compact` held back then released by `/kaizen` |
-| WSL2, the OpenCode service and TUI, live sessions | the install into `~/.config/opencode` with the user's `cli.json` intact, the plugin loaded by the service, `/kaizen` in the command list, the kaizen skill discovered from `~/.claude/skills`, a manual compaction released through the plugin's entry with the token honored, a tokenless `/compact` held back by the plugin's entry, one reminder per compaction after the fix, the tab marker painted red on a paused session and green through the resumed run, the refusal's modal and toast on a tokenless gated `/compact` |
+| WSL2, the OpenCode service and TUI, live sessions | plugin loading, tab markers, compaction token, modal and toast; project-only Kaizen unverified live |
 | WSL2, Node 24 | `harmonize --dry-run` on four real repos (this kit and three legacy-layout repos, one of them a monorepo) and `harmonize scan` over a 24-repo workspace |
 | WSL2, OpenCode 2.1.2, isolated `HOME` and `XDG_*` | a harmonized Claude Code repo loads in OpenCode: the `permissions` and `mcp.servers` in `debug config`, the agent and its allowlist in `debug agents`, the command in `GET /api/command` |
 | CI: Windows | the `vitals` tests: both gates, the `agents-md` output equal to the native one |

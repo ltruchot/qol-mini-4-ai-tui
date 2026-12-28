@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { projectKaizen } from "../../../opencode/project.js";
 import { optedOut } from "./optout.ts";
 import type { Payload } from "./payload.ts";
 
@@ -15,7 +16,7 @@ function todoFile(cwd: string): string | undefined {
 // marker on SessionStart. Any failure returns null, so the session starts clean.
 export function afterCompact(cwd: string): Payload | null {
   try {
-    if (optedOut(cwd, "kaizen")) return null;
+    if (optedOut(cwd, "kaizen") || !projectKaizen(cwd)) return null;
     const todo = todoFile(cwd);
     if (todo === undefined || readFileSync(todo, "utf8").trim() === "") return null;
     return {

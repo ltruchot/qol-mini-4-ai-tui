@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { execa } from "execa";
 import { expect, test } from "vite-plus/test";
 import { hook } from "../helpers/kit.ts";
+import { localKaizen } from "../helpers/kaizen.ts";
 import { cleanup, tmpDir } from "../helpers/tmp.ts";
 
 const CLI = join(import.meta.dirname, "../../src/cli.ts");
@@ -12,6 +13,7 @@ test("qol-mini kaizen release writes the token the PreCompact hook honors", asyn
   const target = await tmpDir();
   const here = join(target, "proj");
   await mkdir(here);
+  await localKaizen(here);
   const env = { CLAUDE_CONFIG_DIR: join(target, "config") };
   const manual = JSON.stringify({ trigger: "manual", cwd: here });
   const gate = (): ReturnType<typeof hook> => hook("precompact-kaizen", [], manual, { env });

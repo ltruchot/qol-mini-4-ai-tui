@@ -8,7 +8,7 @@ const TITLE = "Keep formatters and linters off managed skills";
 
 // A skill rewritten by a formatter reads as modified, and its next update conflicts
 export async function lintHint(ctx: Ctx, names: string[]): Promise<void> {
-  if (ctx.p.global || ctx.json || ctx.dryRun || names.length === 0) return;
+  if (ctx.json || ctx.dryRun || names.length === 0) return;
   const tools = await lintTools(ctx.p.root);
   const found = tools.map(({ tool, file, where }) =>
     file === where ? `  ${tool}: ${file}` : `  ${tool}: ${file}, ${where}`,

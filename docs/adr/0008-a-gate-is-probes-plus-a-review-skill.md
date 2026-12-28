@@ -395,25 +395,23 @@ The [Agent Skills spec](https://agentskills.io/specification) adds the portable 
 | `SK11` | body budget | warn above 500 lines (Claude Code docs and the spec) |
 | `SK12` | references resolve | fail for each relative Markdown link in `SKILL.md`, outside code, inline or a reference definition (`[label]: path`), whose target does not exist, `%XX` escapes decoded; links that leave the repository are not judged. A link that leaves a symbolic-link skill folder passes when it resolves from where the folder is linked or from where it really is; behind a folder outside the repository it is not judged |
 | `SK13` | skill inventory | lists every skill with its root, for the review to read |
-| `SK14` | user scope: skill roots only OpenCode reads | warn for `.claude/skills/`, `.agents/skills/`, `.opencode/skill(s)/` in a parent directory of the repository (OpenCode loads them in every session here, Claude Code stops at the repository root), and for `~/.agents/skills/` and `~/.config/opencode/skill(s)/` (personal skills Claude Code never reads) |
+| `SK14` | reserved | `n/a`: no skill inventory above the project (ADR 0015) |
 | `SK16` | fields an agent reads | warn for a top-level frontmatter key outside the twenty of the Claude Code reference (C19): both agents ignore it without an error, so a misspelled `disable_model_invocation` does nothing |
 | `SK17` | `compatibility` | warn above 500 chars, or when it is a list or a map (S5, C22) |
 | `SK18` | scripts are named | warn for a file under the skill's `scripts/` whose file name `SKILL.md` never holds (S6); hidden files and `__*` directories are not judged |
 | `SK19` | package commands are pinned | warn for `npx`, `bunx`, `uvx`, `pnpm dlx`, `yarn dlx`, or `pipx run` in a code span or a fenced block of `SKILL.md` whose package holds no `@version` or `==version` (S7); a path, a variable, or a placeholder is not a package |
 | `SK20` | injected commands are pre-approved | warn for an injection line (C20) in a `SKILL.md` with no `allowed-tools`: outside auto mode Claude Code aborts the skill unless a permission rule allows the command (C21) |
-| `SK15` | user scope: personal skills that shadow project skills | warn for each skill in the repository's `.claude/skills/` whose name is also in `~/.claude/skills/`: Claude Code runs the personal copy, OpenCode the project one. A pair passes when the repository's `.claude/qol-mini.lock.json` records the skill from the qol-mini bank and both copies carry the same `name` and `description`: the kit's global and project copies of one bank skill, which release the same token |
+| `SK15` | reserved | `n/a`: no personal skill comparison (ADR 0015) |
 
 The tree is the one `agents-md` walks (hidden files, `.gitignore` honored, `.git/` and
 `.claude/worktrees/` skipped), plus every skill root read whole with no ignore rule, as
 both agents read it: the four at the repository root, each root the walk crosses, and a
 root behind a symbolic link (`.claude`, or `.claude/skills` itself). Symbolic-link skill
-folders are followed. Roots outside the repository are read the same way, so a home
-directory whose `.gitignore` holds `*` hides none of them. `SK07`–`SK10` skip
+folders are followed only within the repository. `SK07`–`SK10` skip
 a skill that `SK06` reports without frontmatter. `SK16`–`SK20` print after `SK15`: ids are
 stable, and the report follows them. The frontmatter is read by a line scanner
 for top-level keys and their scalar values, not by a YAML parser: it decides only the cases
-above, so no YAML crate is admitted (ADR 0007). `SK14` and `SK15` are user scope: labeled,
-warn only, skipped by `--repo-only`.
+above, so no YAML crate is admitted (ADR 0007).
 
 The review (`skills-review`) judges what reading decides:
 

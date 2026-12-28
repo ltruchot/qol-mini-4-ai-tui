@@ -21,12 +21,12 @@ test("a repository that cannot be read exits 2", async () => {
   expect(run.err).toContain("cannot read");
 });
 
-test("the user scope reads the home directory the host names", async () => {
+test("skills always stay in project scope", async () => {
   const dir = await healthy();
   const run = await vitals(["skills", dir]);
   await cleanup(dir);
   expect(run.code).toBe(0);
-  expect(run.out).not.toContain("skipped: --repo-only");
+  expect(run.out).toContain("skipped: project skills only");
 });
 
 test("two repositories are refused, and help names the gates", async () => {

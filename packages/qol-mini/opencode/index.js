@@ -4,6 +4,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { Plugin } from "@opencode/plugin";
+import { projectKaizen } from "./project.js";
 import { configured, oncePerEvent, optedOut } from "./shared.js";
 
 function todoFile(dir) {
@@ -40,7 +41,7 @@ export default Plugin.define({
         try {
           if (event.type !== "session.compaction.ended") continue;
           const dir = event.location?.directory ?? "";
-          if (dir === "" || !configured().kaizen || optedOut(dir, "kaizen")) continue;
+          if (!configured().kaizen || optedOut(dir, "kaizen") || !projectKaizen(dir)) continue;
           const text = reminder(dir);
           if (text !== undefined && oncePerEvent(event.id))
             await ctx.session.synthetic({ sessionID: event.data.sessionID, text });

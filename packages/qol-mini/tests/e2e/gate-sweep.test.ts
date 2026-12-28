@@ -2,12 +2,14 @@ import { mkdir, utimes } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { hook } from "../helpers/kit.ts";
+import { localKaizen } from "../helpers/kaizen.ts";
 import { cleanup, tmpDir } from "../helpers/tmp.ts";
 
 const OLD = new Date(Date.now() - 30 * 24 * 3600 * 1000);
 
 test("a sweep that fails never opens the /compact gate", async () => {
   const target = await tmpDir();
+  await localKaizen(target);
   const config = join(target, "config");
   const state = join(config, "state");
   // A directory under a token name: the sweep's unlink throws on it

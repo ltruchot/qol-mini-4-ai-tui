@@ -4,7 +4,7 @@ import type { Paths } from "./paths.ts";
 import { skillJob } from "./skill-job.ts";
 
 export function installedDirs(p: Paths): Promise<string[]> {
-  return p.global ? listDirs(p.skills) : Promise.resolve(skillJob(p.root, "list"));
+  return Promise.resolve(skillJob(p.root, "list"));
 }
 
 // Direct child dirs (symlinks included), sorted

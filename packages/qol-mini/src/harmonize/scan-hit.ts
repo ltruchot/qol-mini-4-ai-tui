@@ -11,8 +11,8 @@ export type ScanHit = { root: string; from: Side; state: RulesState; harmonized:
 // whether our lock is already there. A repo that fails to answer is skipped.
 export async function scanHit(root: string): Promise<ScanHit | null> {
   try {
-    const det = await detect(await layout(root), root);
     const lock = await readLock(paths(root));
+    const det = await detect(await layout(root), root);
     return {
       root,
       from: det.markers.from,

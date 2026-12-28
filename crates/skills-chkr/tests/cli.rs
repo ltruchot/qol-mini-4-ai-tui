@@ -71,8 +71,8 @@ fn a_healthy_repository_prints_every_probe_and_exits_zero() {
          [pass] SK11 .: every SKILL.md is within the line budget\n\
          [pass] SK12 .: every relative link resolves\n\
          [pass] SK13 .: 1 skill: .claude/skills/deploy/SKILL.md\n\
-         [n/a] SK14 (user scope) ..: skipped: --repo-only\n\
-         [n/a] SK15 (user scope) ..: skipped: --repo-only\n\
+         [n/a] SK14 (user scope) ..: skipped: project skills only\n\
+         [n/a] SK15 (user scope) ..: skipped: project skills only\n\
          [pass] SK16 .: every frontmatter field is one an agent reads\n\
          [pass] SK17 .: every `compatibility` is a string within budget\n\
          [pass] SK18 .: every file in scripts/ is named in its SKILL.md\n\
@@ -414,74 +414,19 @@ fn user_tree() -> (TempDir, PathBuf, PathBuf) {
 }
 
 #[test]
-fn skill_roots_outside_the_repository_are_reported_in_user_scope() {
+fn skill_roots_outside_the_repository_are_ignored() {
     let (_dir, home, repo) = user_tree();
-    let shown = |relative: &str| home.join(relative).display().to_string();
-    chkr()
-        .env("HOME", &home)
-        .arg(&repo)
-        .assert()
-        .code(0)
-        .stdout(contains(format!(
-            "[warn] SK14 (user scope) {}: outside the repository: OpenCode loads these skills in every session here (team)",
-            shown("work/.claude/skills")
-        )))
-        .stdout(contains(format!(
-            "[warn] SK14 (user scope) {}: personal skills only OpenCode loads (other)",
-            shown(".agents/skills")
-        )))
-        .stdout(contains(format!("SK14 (user scope) {}:", shown(".claude/skills"))).not())
-        .stdout(contains(format!(
-            "[warn] SK15 (user scope) {}: Claude Code runs this personal copy instead of .claude/skills/deploy/SKILL.md",
-            shown(".claude/skills/deploy/SKILL.md")
-        )))
-        .stdout(contains("notes/SKILL.md").not());
-}
-
-#[cfg(unix)]
-#[test]
-fn symbolic_link_folders_count_in_roots_outside_the_repository() {
-    let (_dir, home, repo) = user_tree();
-    write(&home, "shared/linked/SKILL.md", &skill("linked", ""));
-    write(
-        &home,
-        "work/.claude/skills/README.md",
-        "# not a skill folder\n",
-    );
-    std::os::unix::fs::symlink(
-        "../../../shared/linked",
-        home.join("work/.claude/skills/linked"),
-    )
-    .unwrap();
-    std::os::unix::fs::symlink("README.md", home.join("work/.claude/skills/alias")).unwrap();
+    fs::write(home.join(".claude/skills/deploy/SKILL.md"), [0xff]).unwrap();
     chkr()
         .env("HOME", &home)
         .arg(&repo)
         .assert()
         .code(0)
         .stdout(contains(
-            "OpenCode loads these skills in every session here (linked, team)",
-        ));
-}
-
-#[test]
-fn a_home_directory_that_ignores_everything_still_shows_its_skill_roots() {
-    let (_dir, home, repo) = user_tree();
-    write(&home, ".gitignore", "*\n");
-    fs::create_dir_all(repo.join(".git")).unwrap();
-    chkr()
-        .env("HOME", &home)
-        .arg(&repo)
-        .assert()
-        .code(0)
-        .stdout(contains(
-            "[pass] SK13 .: 1 skill: .claude/skills/deploy/SKILL.md",
+            "[n/a] SK15 (user scope) ..: skipped: project skills only",
         ))
-        .stdout(contains(
-            "OpenCode loads these skills in every session here (team)",
-        ))
-        .stdout(contains("personal skills only OpenCode loads (other)"))
-        .stdout(contains("[warn] SK15 (user scope)"));
+        .stdout(contains("team").not())
+        .stdout(contains("other").not());
 }
 
 #[test]
@@ -493,8 +438,33 @@ fn repo_only_skips_the_user_scope() {
         .arg(&repo)
         .assert()
         .code(0)
-        .stdout(contains("[n/a] SK14 (user scope) ..: skipped: --repo-only"))
+        .stdout(contains(
+            "[n/a] SK14 (user scope) ..: skipped: project skills only",
+        ))
         .stdout(contains("[warn] SK1").not());
+}
+
+#[cfg(unix)]
+#[test]
+fn links_to_personal_skills_do_not_import_them() {
+    let (_dir, home, repo) = user_tree();
+    let external = home.join(".claude/skills/notes");
+    fs::write(external.join("SKILL.md"), [0xff]).unwrap();
+    std::os::unix::fs::symlink(&external, repo.join(".claude/skills/notes")).unwrap();
+    fs::create_dir_all(repo.join(".agents/skills/linked")).unwrap();
+    std::os::unix::fs::symlink(
+        external.join("SKILL.md"),
+        repo.join(".agents/skills/linked/SKILL.md"),
+    )
+    .unwrap();
+    chkr()
+        .env("HOME", home)
+        .arg(repo)
+        .assert()
+        .code(0)
+        .stdout(contains(
+            "[pass] SK13 .: 1 skill: .claude/skills/deploy/SKILL.md",
+        ));
 }
 
 #[test]

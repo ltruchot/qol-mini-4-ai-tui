@@ -16,7 +16,7 @@ Rust, ruled in `crates/AGENTS.md`.
 - A change to the host is checked against the native binaries: same stdout and exit
   status on the same trees, both gates, with and without `--repo-only`. An OS error
   differs by its number only (`os error 44` under WASI, `2` native).
-- User-scope probes read the parent directories and the home directory of the
+- Only the rules gate reads the parent directories and the home directory of the
   machine: tests assert on `--repo-only` output, or on paths they built.
 - `vitals --fix` runs a finding's command only when its first word is `harmonize` or
   `skills`. Why: `docs/adr/0010-a-finding-names-the-command-that-fixes-it.md`.

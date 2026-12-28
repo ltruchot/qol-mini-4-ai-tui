@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { LOCAL_FILE } from "../core/schema/local.ts";
 import { projectDir } from "./project-dir.ts";
+import { requireProject } from "./require-project.ts";
 
 export const LOCK_FILE = "qol-mini.lock.json";
 export const CLAUDE_DIR = ".claude";
@@ -14,7 +15,6 @@ export type Paths = {
   lock: string;
   local: string;
   claudeGitignore: string;
-  global: boolean;
 };
 
 // Walk up until .git, else cwd
@@ -28,8 +28,9 @@ export function findRoot(cwd: string): string {
   }
 }
 
-// Project scope sits in <root>/.claude, global scope in the config dir itself
-function under(root: string, claude: string, global: boolean): Paths {
+export function paths(root: string): Paths {
+  requireProject(root);
+  const claude = join(root, CLAUDE_DIR);
   return {
     root,
     claude,
@@ -37,14 +38,9 @@ function under(root: string, claude: string, global: boolean): Paths {
     lock: join(claude, LOCK_FILE),
     local: join(claude, LOCAL_FILE),
     claudeGitignore: join(claude, ".gitignore"),
-    global,
   };
 }
 
-export const paths = (root: string): Paths => under(root, join(root, CLAUDE_DIR), false);
-
-export const globalPaths = (dir: string): Paths => under(dir, dir, true);
-
 export function skillDir(p: Paths, name: string): string {
-  return p.global ? join(p.skills, name) : projectDir(p.root, name);
+  return projectDir(p.root, name);
 }

@@ -33,7 +33,7 @@ export const USAGE = [
   "Usage: qol-mini install [options]",
   "  --statusline / --no-statusline   the context gauge (default on)",
   "  --sounds / --no-sounds           the notification sounds (default on)",
-  "  --kaizen / --no-kaizen           the /compact friction review (default on)",
+  "  --kaizen / --no-kaizen           gate /compact with project kaizen (default on)",
   "  --tab-state / --no-tab-state     the terminal tab marker (default off:",
   "                                   it retitles every terminal)",
   "  --warn N       gauge turns orange at N tokens (default 100000)",

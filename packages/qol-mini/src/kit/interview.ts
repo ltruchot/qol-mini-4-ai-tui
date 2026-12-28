@@ -40,7 +40,7 @@ export async function interview(current: Chosen): Promise<Chosen> {
   print(SOUNDS);
   chosen.sounds = await ask(rl, "Notification sounds?", chosen.sounds);
   print(KAIZEN);
-  chosen.kaizen = await ask(rl, "Friction review before /compact, via /kaizen?", chosen.kaizen);
+  chosen.kaizen = await ask(rl, "Gate /compact in projects with the kaizen skill?", chosen.kaizen);
   print(TABS);
   chosen.tabs = await ask(rl, "Terminal tab marker?", chosen.tabs);
   rl.close();

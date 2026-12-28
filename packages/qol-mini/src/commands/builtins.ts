@@ -1,15 +1,6 @@
-import { join } from "node:path";
 import type { Manifest } from "../core/schema/manifest.ts";
 import type { Answers } from "../core/types.ts";
-import { configDir } from "../io/config-dir.ts";
-import { KAIZEN } from "../kit/files.ts";
 import { VERSION } from "../version.ts";
-
-// The command the global kaizen copy runs to release /compact: the delivered
-// hook by absolute path, in a file that never leaves the machine
-export function releaseCommand(node: string = process.execPath, dir = configDir()): string {
-  return `"${node}" "${join(dir, KAIZEN)}" --release`;
-}
 
 // The kit version a skill pins in the `qol-mini` commands it runs
 const PIN = "QOL_MINI_VERSION";

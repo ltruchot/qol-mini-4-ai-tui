@@ -11,7 +11,7 @@ export const asks = (argv: string[], console: boolean): boolean => argv.length =
 // not a reset. `--defaults` is the only reset, whatever its position.
 export function parse(argv: string[], base: Chosen): Chosen {
   const chosen: Chosen = { ...(argv.includes("--defaults") ? DEFAULTS : base) };
-  const rest = argv.filter((arg) => arg !== "--defaults");
+  const rest = argv.filter((arg) => arg !== "--defaults" && arg !== "--replace");
   for (let index = 0; index < rest.length; index += 1) {
     const arg = rest[index] ?? "";
     const toggle = flag(arg);

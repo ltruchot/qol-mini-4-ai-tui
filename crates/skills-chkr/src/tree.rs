@@ -347,7 +347,6 @@ mod tests {
         findings(&Snapshot {
             skills,
             files: files.iter().map(PathBuf::from).collect(),
-            user: None,
         })
     }
 

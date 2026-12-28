@@ -13,7 +13,6 @@ publish.workspace = true
 
 [dependencies]
 clap.workspace = true
-serde_json.workspace = true
 vitals-utils.workspace = true
 
 [dev-dependencies]

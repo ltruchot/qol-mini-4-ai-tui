@@ -7,11 +7,11 @@ import { installedDirs } from "../io/dirs.ts";
 import { info, outro, print } from "../io/ui.ts";
 import { loadBank } from "./banks.ts";
 import { checkOne } from "./check-one.ts";
-import { type GlobalOpts, loadContext } from "./context.ts";
+import { type ProjectOpts, loadContext } from "./context.ts";
 import { cmdIntro } from "./intro.ts";
 import { lintHint } from "./lint-hint.ts";
 
-type Opts = GlobalOpts & { frozen?: boolean };
+type Opts = ProjectOpts & { frozen?: boolean };
 
 const paint = (s: Status): string =>
   s === "ok" ? pc.green(STATUS_LABEL[s]) : pc.red(STATUS_LABEL[s]);
@@ -45,6 +45,5 @@ export function register(cli: CAC): void {
   cli
     .command("check [project]", "Report skill status, exit code for CI")
     .option("--frozen", "Verify locks offline against shipped templates and approved pins")
-    .option("--global", "Act on the Claude Code config dir")
     .action(runCheck);
 }

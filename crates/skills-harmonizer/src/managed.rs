@@ -21,9 +21,6 @@ const LOCAL: &str = "qol-mini.local.json";
 fn destination(root: &Path, input: &Value, log: &mut Journal) -> io::Result<PathBuf> {
     let name = field(input, "name")?;
     let pair = Pair::new(root, name)?;
-    if input["global"] == true {
-        return path(root, &format!("skills/{name}"));
-    }
     let (a, c) = disk::managed(&pair)?;
     let secret = private(input);
     let delete = input["job"] == "delete";
@@ -247,12 +244,11 @@ fn check_local(file: &Path, input: &Value) -> io::Result<()> {
 }
 
 pub(super) fn run(root: &Path, input: &Value) -> io::Result<Value> {
+    if input["global"] == true {
+        return Err(io::Error::other("skills are project-only"));
+    }
     journal::run(root, |log| {
-        let base = if input["global"] == true {
-            root.to_owned()
-        } else {
-            root.join(".claude")
-        };
+        let base = root.join(".claude");
         let lock = path(&base, "qol-mini.lock.json")?;
         journal::check_lock(&lock, &input["lock"])?;
         let next = next_lock(input)?;

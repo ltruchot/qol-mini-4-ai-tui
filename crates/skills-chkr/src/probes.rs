@@ -3,7 +3,7 @@
 use vitals_utils::{Budget, Finding, Report, Verdict};
 
 use crate::snapshot::Snapshot;
-use crate::{content, standard, tree, user};
+use crate::{content, standard, tree};
 
 /// Gate id.
 pub const GATE: &str = "skills";
@@ -33,7 +33,18 @@ pub(crate) fn check(snapshot: &Snapshot) -> Report {
             tree::findings(snapshot),
             content::findings(snapshot),
             vec![tree::inventory(snapshot)],
-            user::findings(snapshot),
+            ["SK14", "SK15"]
+                .into_iter()
+                .map(|id| {
+                    Finding::new(
+                        id,
+                        Verdict::NotApplicable,
+                        "..",
+                        "skipped: project skills only",
+                    )
+                    .in_user_scope()
+                })
+                .collect(),
             standard::findings(snapshot),
         ]
         .concat(),
@@ -71,7 +82,6 @@ mod tests {
                 link: None,
             }],
             files: vec![PathBuf::from(".claude/skills/deploy/SKILL.md")],
-            user: None,
         };
         let report = check(&snapshot);
         let probes: Vec<&str> = report.findings().iter().map(Finding::probe).collect();

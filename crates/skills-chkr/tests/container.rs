@@ -109,50 +109,11 @@ fn line<'a>(run: &'a Run, start: &str) -> Option<&'a str> {
 
 #[test]
 #[ignore = "needs docker and the static binary: cargo xtask e2e"]
-fn a_clean_machine_passes_every_probe_including_user_scope() {
-    let run = run_in_container(&[], &[]);
-    assert_eq!(run.code, Some(0), "{}", run.stdout);
-    assert!(
-        line(&run, "[pass] SK14 (user scope) ..:").is_some(),
-        "{}",
-        run.stdout
-    );
-    assert!(
-        line(&run, "[pass] SK15 (user scope) ..:").is_some(),
-        "{}",
-        run.stdout
-    );
-    assert!(
-        run.stdout
-            .ends_with("skills gate passed: 0 fail, 0 warn, 20 pass, 0 n/a\n"),
-        "{}",
-        run.stdout
-    );
-}
-
-#[test]
-#[ignore = "needs docker and the static binary: cargo xtask e2e"]
-fn skill_roots_at_the_filesystem_root_are_found_and_never_fail_the_gate() {
+fn skills_stay_in_the_repository_by_default() {
     let run = run_in_container(
         &[
             (".claude/skills/machine/SKILL.md", skill("machine")),
-            (".opencode/skill/oc/SKILL.md", skill("oc")),
-        ],
-        &[],
-    );
-    assert_eq!(run.code, Some(0), "{}", run.stdout);
-    let found = line(&run, "[warn] SK14 (user scope) /.claude/skills:").unwrap();
-    assert!(found.contains("OpenCode loads these skills in every session here (machine)"));
-    assert!(line(&run, "[warn] SK14 (user scope) /.opencode/skill:").is_some());
-}
-
-#[test]
-#[ignore = "needs docker and the static binary: cargo xtask e2e"]
-fn home_roots_are_judged_and_the_personal_claude_root_is_exempt() {
-    let run = run_in_container(
-        &[
             ("home/dev/.claude/skills/deploy/SKILL.md", skill("deploy")),
-            ("home/dev/.claude/skills/notes/SKILL.md", skill("notes")),
             ("home/dev/.agents/skills/other/SKILL.md", skill("other")),
             ("home/dev/.config/opencode/skills/oc/SKILL.md", skill("oc")),
             ("home/dev/work/.agents/skills/team/SKILL.md", skill("team")),
@@ -160,32 +121,13 @@ fn home_roots_are_judged_and_the_personal_claude_root_is_exempt() {
         &[],
     );
     assert_eq!(run.code, Some(0), "{}", run.stdout);
-    assert!(line(&run, "[warn] SK14 (user scope) /home/dev/.claude/skills:").is_none());
-    for (path, says) in [
-        (
-            "/home/dev/.agents/skills",
-            "personal skills only OpenCode loads (other)",
-        ),
-        (
-            "/home/dev/.config/opencode/skills",
-            "personal skills only OpenCode loads (oc)",
-        ),
-        ("/home/dev/work/.agents/skills", "outside the repository"),
-    ] {
-        let found = line(&run, &format!("[warn] SK14 (user scope) {path}:"));
-        assert!(
-            found.is_some_and(|text| text.contains(says)),
-            "{path}\n{}",
-            run.stdout
-        );
-    }
-    let shadow = line(
-        &run,
-        "[warn] SK15 (user scope) /home/dev/.claude/skills/deploy/SKILL.md:",
-    )
-    .unwrap();
-    assert!(shadow.contains("Claude Code runs this personal copy"));
-    assert!(!run.stdout.contains("notes/SKILL.md"));
+    assert!(
+        run.stdout
+            .ends_with("skills gate passed: 0 fail, 0 warn, 18 pass, 2 n/a\n"),
+        "{}",
+        run.stdout
+    );
+    assert!(!run.stdout.contains("/home/dev/"));
 }
 
 #[test]
@@ -197,7 +139,13 @@ fn repo_only_ignores_the_machine() {
     );
     assert_eq!(run.code, Some(0), "{}", run.stdout);
     assert!(line(&run, "[warn] SK14").is_none(), "{}", run.stdout);
-    assert!(line(&run, "[n/a] SK14 (user scope) ..: skipped: --repo-only").is_some());
+    assert!(
+        line(
+            &run,
+            "[n/a] SK14 (user scope) ..: skipped: project skills only"
+        )
+        .is_some()
+    );
 }
 
 #[test]
@@ -215,7 +163,7 @@ fn a_repository_failure_sets_the_exit_status_inside_the_container() {
     );
     assert_eq!(run.code, Some(1), "{}", run.stdout);
     assert!(line(&run, "[fail] SK06 .claude/skills/bare/SKILL.md:").is_some());
-    assert!(line(&run, "[warn] SK14 (user scope) /.claude/skills:").is_some());
+    assert!(line(&run, "[warn] SK14").is_none());
 }
 
 #[test]

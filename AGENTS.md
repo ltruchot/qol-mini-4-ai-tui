@@ -7,8 +7,8 @@ A minimal kit for Claude Code and OpenCode, in one npm package, `qol-mini`,
 developed at `ltruchot/qol-mini-4-ai-tui`, for Linux, macOS, WSL and Windows, in VS Code
 and Cursor. Two scopes:
 
-- global: hooks, status line, sounds, the kaizen review, in the Claude Code config dir;
-  the OpenCode plugin, command and `cli.json` merge, in the OpenCode config dir.
+- global: hooks, status line, sounds and the optional compaction gate in the Claude Code
+  config dir; the OpenCode plugin and `cli.json` merge in the OpenCode config dir.
 - project: skills in `.agents/skills/` with links in `.claude/skills/`; `harmonize` and
   `vitals`, on one repo.
 
@@ -54,18 +54,18 @@ Sources are under `packages/qol-mini/src/`.
 | Context status line | `kit/hooks/statusline*.ts` | `Opus 5 (1M context) high ▓▓▓▓░░░░░░ 88/200k · my-project` |
 | Notification sounds | `kit/hooks/play.ts`, `kit/sounds.ts` | two rising notes when the agent wants you, one low note when a turn or a manual `/compact` ends |
 | Tab marker | `kit/hooks/tab-state.ts` | 🟢 working (subagents, background tasks, compaction) · 🔴 blocked on you · 🟡 idle |
-| Kaizen review | `kit/hooks/precompact-kaizen.ts`, `skills/kaizen/SKILL.md` | `/compact` stops until `/kaizen` has run; `/kaizen` first updates `TODO.md` (index) and `todo/` (one file per item needing context), then proposes at most three `ADD`/`CUT`/`MOVE`/`REWORD` items, one ASCII block each; after a compaction the agent is told to read `TODO.md` |
+| Kaizen review | `kit/hooks/precompact-kaizen.ts`, `skills/kaizen/SKILL.md` | with project `kaizen`, manual `/compact` waits for review; the skill updates `TODO.md` and `todo/`, then proposes up to three edits; after compaction the agent is told to read `TODO.md` |
 | Skills per project | `commands/`, `core/`, `io/`, `packages/qol-mini/skills/` | `qol-mini skills install qa-pr ./my-project` renders a shipped skill into `.claude/skills/`, records it in `.claude/qol-mini.lock.json`, and merges local edits on update |
 | Harmonize per repo | `commands/harmonize-*.ts`, `harmonize/`, `core/harmonize/` | `qol-mini harmonize <project>` makes a repo run under both agents: AGENTS.md canonical, permissions, commands, agents and MCP converted each way, hooks and skills reported; `check` and `undo` run off the lock's `harmonize` section |
 | Vitals per repo | `commands/vitals-*.ts`, `vitals/`, `crates/` | `qol-mini vitals <project>` audits a repo for both agents, read-only: Rust probes on the rules file (`AM01`–`AM21`) and the skills (`SK01`–`SK20`), run as WebAssembly; the `agents-md-review` and `skills-review` bank skills judge what a probe cannot |
-| OpenCode target | `packages/qol-mini/opencode/`, `src/opencode/` | the same features in the OpenCode TUI: tab marker, `/compact` gate, post-compaction reminder, `/kaizen` command |
+| OpenCode target | `packages/qol-mini/opencode/`, `src/opencode/` | tab marker, `/compact` gate and post-compaction reminder for project Kaizen |
 
 | Command | Does |
 |---|---|
 | `qol-mini install` | global scope: copies the hook bundles, merges `settings.json`, delivers the OpenCode target (`kit/install.ts`, `opencode/`) |
 | `qol-mini uninstall` | removes what `install` added, from both targets (`kit/uninstall.ts`) |
 | `qol-mini vscode` | sets the editor (`kit/vscode.ts`) |
-| `qol-mini skills install\|update\|list\|check\|remove` | project scope, or `--global`; `update --fleet` takes explicit project paths |
+| `qol-mini skills install\|update\|list\|check\|remove` | project only; `update --fleet` takes explicit project paths |
 | `qol-mini skills catalog [sync]`, `skills outdated [--upstream]` | approved third-party revisions, installed revisions and upstream commits |
 | `qol-mini harmonize <project>\|check\|undo\|scan` | repo scope, both agents: one command converts, `check` exits for CI, `undo` restores, `scan` lists repos under named roots |
 | `qol-mini vitals [agents-md\|skills] [project] [--repo-only] [--json] [--fix [--dry-run]]` | repo scope, both agents: every gate or the named one; exit 0, 1 a probe failed, 2 unreadable; read-only, except `--fix`, which runs the commands the findings name |
@@ -103,6 +103,8 @@ points to the file to read.
 
 ### Skills
 
+- Skills stay in the project (ADR 0015). Never offer, install, scan, track or
+  remove global skills. State this at install time, including on updates.
 - One bank: `packages/qol-mini/skills/`, shipped in the package. `QOL_MINI_BANK`
   points the CLI at another directory; the tests use it.
 - Third-party documents belong in `catalog.json`, never in the native bank.
@@ -114,8 +116,7 @@ points to the file to read.
   (`commands/builtins.ts`). `skills check --frozen` reads the pin from the lock: a kit
   upgrade alone changes no installed copy.
 - A skill copy in a project names no machine path: its `RELEASE_COMMAND` is
-  `npx qol-mini@<pin> kaizen release`. Only the global copy names the hook by absolute
-  path (ADR 0011).
+  `npx qol-mini@<pin> kaizen release` (ADR 0011).
 - The lock, `.claude/qol-mini.lock.json`, is the managed set: `skills` leaves unmanaged
   directories alone without `--replace`. `harmonize` shares them without taking ownership.
 - `install` on a managed skill is an update. Native skills merge the installed

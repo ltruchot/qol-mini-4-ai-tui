@@ -15,7 +15,7 @@ use vitals_utils::{Outcome, report};
 /// Run the skills gate's deterministic probes on a repository.
 ///
 /// Exit status: 0 when no repository probe fails, 1 when one does, 2 when the repository
-/// cannot be read. User-scope findings (parent directories, home) never change it.
+/// cannot be read.
 #[derive(Debug, Parser)]
 #[command(version, about)]
 struct Cli {
@@ -23,7 +23,7 @@ struct Cli {
     #[arg(default_value = ".")]
     path: PathBuf,
 
-    /// Skip the user scope (parent directories, home): for reproducible CI runs.
+    /// Accepted for compatibility. Skills always stay in the repository.
     #[arg(long)]
     repo_only: bool,
 

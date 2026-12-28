@@ -122,7 +122,7 @@ fn publish_update_and_remove_are_lock_coupled() {
 }
 
 #[test]
-fn private_renders_and_global_layout() {
+fn private_renders_and_refusal_of_global_layout() {
     let tmp = tempdir().unwrap();
     let root = tmp.path();
     let mut input = request();
@@ -143,8 +143,8 @@ fn private_renders_and_global_layout() {
     assert!(!fs::read_to_string(ignore).unwrap().contains("skills/x/"));
     let mut global = request();
     global["global"] = json!(true);
-    job(root, &global, true);
-    assert!(root.join("skills/x/SKILL.md").is_file());
+    job(root, &global, false);
+    assert!(!root.join("skills").exists());
 }
 
 #[test]

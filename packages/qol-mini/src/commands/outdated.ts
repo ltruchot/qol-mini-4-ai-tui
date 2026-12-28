@@ -3,9 +3,9 @@ import { upstream } from "../catalog/upstream.ts";
 import { managedNames } from "../core/lock/managed.ts";
 import { report, type Row } from "./outdated-rows.ts";
 import { findSkill, loadBank } from "./banks.ts";
-import { loadContext, type GlobalOpts } from "./context.ts";
+import { loadContext, type ProjectOpts } from "./context.ts";
 
-type Options = GlobalOpts & { upstream?: boolean };
+type Options = ProjectOpts & { upstream?: boolean };
 
 async function outdated(projects: string[], opts: Options): Promise<number> {
   const bank = await loadBank();

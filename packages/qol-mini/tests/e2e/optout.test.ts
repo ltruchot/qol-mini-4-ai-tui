@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { optedOut } from "../../src/kit/hooks/optout.ts";
 import { hook } from "../helpers/kit.ts";
+import { localKaizen } from "../helpers/kaizen.ts";
 import { cleanup, tmpDir } from "../helpers/tmp.ts";
 
 test("a project opts out with one file, from any depth, and only there", async () => {
@@ -14,6 +15,7 @@ test("a project opts out with one file, from any depth, and only there", async (
   await mkdir(on);
   await writeFile(join(off, ".claude", "qol-mini-off"), "");
   await writeFile(join(off, "TODO.md"), "# TODO\n");
+  await localKaizen(on);
   const env = { env: { CLAUDE_CONFIG_DIR: join(root, "config") } };
   const event = (cwd: string): string => JSON.stringify({ trigger: "manual", cwd });
   const silent = { code: 0, out: "", err: "" };

@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { GREEN, hook, RED } from "../helpers/kit.ts";
+import { localKaizen } from "../helpers/kaizen.ts";
 import { cleanup, tmpDir } from "../helpers/tmp.ts";
 
 const gate = "precompact-kaizen";
@@ -14,13 +15,11 @@ test("manual /compact blocks until a review releases it, once", async () => {
   const manual = JSON.stringify({ trigger: "manual", cwd: here });
   const run = (args: string[], input = manual): ReturnType<typeof hook> =>
     hook(gate, args, input, env);
-
+  await localKaizen(here);
   const held = await run(["--marker"]);
   expect(held.code).toBe(2);
   expect(held.err).toContain("Run /kaizen");
   expect(JSON.parse(held.out)).toHaveProperty("terminalSequence", `\u001B]0;${RED} proj\u001B\\`);
-  expect((await run([])).out).toBe("");
-
   await hook(gate, ["--release"], "", { ...env, cwd: other });
   expect((await run([])).code).toBe(2);
   const released = await hook(gate, ["--release"], "", { ...env, cwd: here });
@@ -40,6 +39,7 @@ test("manual /compact blocks until a review releases it, once", async () => {
 
 test("after a compaction the agent is told to read TODO.md, when there is one", async () => {
   const dir = await tmpDir();
+  await localKaizen(dir);
   const event = JSON.stringify({ cwd: dir, source: "compact" });
   expect((await hook(gate, ["--after-compact"], event)).out).toBe("");
   await writeFile(join(dir, "TODO.md"), "# TODO\n");

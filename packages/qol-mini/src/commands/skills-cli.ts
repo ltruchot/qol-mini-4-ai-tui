@@ -1,4 +1,5 @@
 import { cac, type CAC } from "cac";
+import { KitError } from "../core/errors.ts";
 import { registerAll } from "./index.ts";
 import { runNamespace } from "./namespace.ts";
 
@@ -17,5 +18,7 @@ function skillsCli(): CAC {
 }
 
 export function skills(argv: string[]): Promise<number> {
+  if (argv.slice(3).some((arg) => arg === "--global" || arg.startsWith("--global=")))
+    throw new KitError("Skills are project-only. Pass a project path instead of --global.");
   return runNamespace(skillsCli(), argv);
 }

@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import { resolve } from "node:path";
+import { requireProject } from "../io/require-project.ts";
 import { fail, print } from "../io/ui.ts";
 import { gateModule, GATES, isGate } from "../vitals/gates.ts";
 import { guestView } from "../vitals/guest.ts";
@@ -33,6 +34,7 @@ export async function runVitals(args: string[], opts: Opts): Promise<number> {
   if (opts.dryRun === true && opts.fix !== true) fail("--dry-run goes with --fix");
   if (opts.json === true && opts.fix === true) fail("--json and --fix do not combine");
   const { gates, repo } = parse(args);
+  requireProject(repo);
   const flags = opts.repoOnly === true ? ["--repo-only"] : [];
   const target = { gates, flags, view: guestView(repo, homedir()) };
   if (opts.fix !== true && opts.json !== true) return text(target);

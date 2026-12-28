@@ -21,9 +21,8 @@ Sources: `packages/qol-mini/opencode/` (the plugin, shipped as-is) and
   One completion per session and user message. Wait 800 ms after the last
   success, cancel on resume, and skip parents with running direct children.
   Claim the sound across plugin copies before launching a player.
-- A delivered slash command stays active on disk, unlike an unwired hook:
-  turning kaizen off removes `commands/kaizen.md` (`stale` in the OpenCode
-  plan).
+- Never install a global skill loader. Remove `commands/kaizen.md` only on an
+  exact match to the kit command. The gate and reminder require project Kaizen.
 - The tab marker writes the title sequence to `/dev/tty`: the TUI owns the
   screen, that is the only way out, and `terminal.title: false` keeps OpenCode
   from rewriting the title. Windows has no `/dev/tty`: no marker there, and no
@@ -32,8 +31,7 @@ Sources: `packages/qol-mini/opencode/` (the plugin, shipped as-is) and
   command and checks the same token the Claude Code hook consumes.
 - Verified live: the plugin's entry holds back and honors the token; the built-in
   entry keeps its own palette slot and compacts ungated — no plugin removes it.
-- A refusal raises a modal with the same words as its toast: the toast alone is easy
-  to miss.
+- A refusal names the project skill file in both the modal and the toast.
 - Events, not hooks: `session.execution.*` for working and idle,
   `permission.asked`, `form.created`, `session.status` (a retry with an action
   is blocked on you, one without resumes alone), `session.compaction.*` for the

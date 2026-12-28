@@ -9,7 +9,11 @@ templates from `packages/qol-mini/skills/` and an index of third-party documents
 |---|---|
 | an argument holding `/` or `\`, or `.` | that project: `<project>/.agents/skills/` with links in `.claude/skills/` |
 | no project | the git root above the current directory, else the current directory |
-| `--global` | the Claude Code config dir: `~/.claude/skills/`, or `$CLAUDE_CONFIG_DIR/skills/` |
+| personal skills | outside the kit's scope, including checks and uninstall ([ADR 0015](adr/0015-skills-stay-in-the-project.md)) |
+
+`--global` is rejected. Existing personal copies can still take precedence in an agent.
+Review them yourself before moving any conflicting copy out of the agent's skill paths.
+Install `kaizen` in each project that needs the compaction gate.
 
 ## Commands
 

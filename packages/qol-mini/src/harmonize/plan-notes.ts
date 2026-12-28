@@ -18,9 +18,7 @@ export function notesFor(
   if (det.merged !== null && intents.some((i) => i.content !== undefined))
     notes.push(`rules: ${det.merged.note}`);
   if (det.markers.cc.skills.length > 0)
-    notes.push(
-      `project skills in .claude/skills: ${det.markers.cc.skills.join(", ")}; a global copy may take precedence`,
-    );
+    notes.push(`project skills in .claude/skills: ${det.markers.cc.skills.join(", ")}`);
   for (const event of det.hooks)
     if (from === "claude") notes.push(`hook ${event} -> ${hookTarget(event)}`);
   if (settings?.["statusLine"] !== undefined) notes.push("statusLine: no OpenCode form");

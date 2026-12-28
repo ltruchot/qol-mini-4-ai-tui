@@ -419,7 +419,6 @@ mod tests {
         findings(&Snapshot {
             skills,
             files: repository.iter().map(PathBuf::from).collect(),
-            user: None,
         })
     }
 

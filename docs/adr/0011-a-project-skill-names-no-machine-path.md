@@ -1,5 +1,7 @@
 # 0011 — A project skill names no machine path
 
+Global delivery is superseded by [ADR 0015](0015-skills-stay-in-the-project.md).
+
 ## Context
 
 - The kaizen skill ends by releasing `/compact`: it writes a token, keyed on the working

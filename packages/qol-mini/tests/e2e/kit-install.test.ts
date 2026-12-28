@@ -11,9 +11,10 @@ test("created if missing, left if identical, refused if different, --replace ove
   const first = await kit(target, ["install", "--tab-state"]);
   expect(first.out).toContain("created       hooks/tab-state.mjs");
   expect(first.out).toContain("start a new session");
-  expect(first.out).toContain("/kaizen appears in a new session");
+  expect(first.out).toContain("Skills are project-only");
   expect(first.out).toContain("qol-mini-off");
   const files = await readdir(target, { recursive: true });
+  expect(files).not.toContain("skills");
   const again = await kit(target, ["install", "--tab-state"]);
   expect(again.out).toContain("Nothing changed");
   expect(again.out).toContain("qol-mini-off");

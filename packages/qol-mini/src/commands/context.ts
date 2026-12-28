@@ -7,12 +7,11 @@ import { readLock } from "../io/lock.ts";
 import type { Paths } from "../io/paths.ts";
 import { conflictMode, scope } from "./scope.ts";
 
-export type GlobalOpts = {
+export type ProjectOpts = {
   cwd?: string;
   yes?: boolean;
   json?: boolean;
   dryRun?: boolean;
-  global?: boolean;
   replace?: boolean;
   conflict?: string;
 };
@@ -29,7 +28,7 @@ export type Ctx = {
 };
 
 // Load lock and secrets for the scope
-export async function loadContext(opts: GlobalOpts, project?: string): Promise<Ctx> {
+export async function loadContext(opts: ProjectOpts, project?: string): Promise<Ctx> {
   const p = scope(opts, project);
   const replace = opts.replace === true;
   return {

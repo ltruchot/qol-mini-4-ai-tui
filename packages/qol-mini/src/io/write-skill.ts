@@ -16,7 +16,6 @@ export function writeSkill(
   const result = skillJob(ctx.p.root, "save", {
     ...payload,
     backup: backupPath(ctx.p, name),
-    global: ctx.p.global,
     name,
     entry,
     lock: ctx.lock,
@@ -32,7 +31,6 @@ export function removeSkill(ctx: Ctx, name: string): void {
   const local = withSecrets(ctx.local, name, {});
   ctx.lock = skillJob(ctx.p.root, "delete", {
     backup: backupPath(ctx.p, name),
-    global: ctx.p.global,
     name,
     lock: ctx.lock,
     local,

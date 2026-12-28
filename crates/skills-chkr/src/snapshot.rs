@@ -4,12 +4,9 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use vitals_utils::markers::SKILL_ROOTS;
-use vitals_utils::{Error, Reach, fs};
+use vitals_utils::{Error, fs};
 
-use crate::kit;
-use crate::layout::{Place, Root, SKILL_MD, Shape, locate, place, shape};
-use crate::user::HOME_ROOTS;
+use crate::layout::{Place, Root, SKILL_MD, Shape, locate, place};
 
 /// One skill in the repository.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -32,27 +29,6 @@ pub(crate) enum Link {
     Outside,
 }
 
-/// A skill root outside the repository and the skills it holds.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct OutsideRoot {
-    /// Absolute path of the root directory.
-    pub(crate) path: PathBuf,
-    /// Names of the skill directories in it, sorted.
-    pub(crate) skills: Vec<String>,
-}
-
-/// What the user-scope probes see.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub(crate) struct User {
-    pub(crate) home: Option<PathBuf>,
-    /// Skill roots in the parent directories and the home directory, nearest first.
-    pub(crate) roots: Vec<OutsideRoot>,
-    /// Skills the repository's lock records from the qol-mini bank, sorted.
-    pub(crate) managed: Vec<String>,
-    /// The `SKILL.md` of each personal Claude Code skill, by name.
-    pub(crate) personal: Vec<(String, String)>,
-}
-
 /// What the probes see of a repository.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub(crate) struct Snapshot {
@@ -60,11 +36,9 @@ pub(crate) struct Snapshot {
     pub(crate) skills: Vec<Skill>,
     /// Every file in the repository, relative to the root, sorted.
     pub(crate) files: Vec<PathBuf>,
-    /// `None` when the run is repository-only.
-    pub(crate) user: Option<User>,
 }
 
-pub(crate) fn read(root: &Path, reach: Reach) -> Result<Snapshot, Error> {
+pub(crate) fn read(root: &Path) -> Result<Snapshot, Error> {
     fs::require_dir(root)?;
     let walked = fs::project_files(root)?;
     let mut files = root_dirs(&walked)
@@ -77,10 +51,6 @@ pub(crate) fn read(root: &Path, reach: Reach) -> Result<Snapshot, Error> {
     files.dedup();
     Ok(Snapshot {
         skills: skills(root, &files)?,
-        user: reach
-            .includes_user_scope()
-            .then(|| user(root))
-            .transpose()?,
         files,
     })
 }
@@ -117,7 +87,7 @@ fn root_dirs(walked: &[PathBuf]) -> BTreeSet<PathBuf> {
 /// not a directory.
 fn root_files(root: &Path, dir: &Path) -> Result<Vec<PathBuf>, Error> {
     let on_disk = root.join(dir);
-    if !fs::exists(&on_disk.join("."))? {
+    if !fs::project_path(root, &on_disk.join("."))? {
         return Ok(Vec::new());
     }
     Ok(fs::tree_files(&on_disk)?
@@ -139,7 +109,7 @@ fn skills(root: &Path, files: &[PathBuf]) -> Result<Vec<Skill>, Error> {
         .map(|place| skill(root, place, files))
         .filter_map(Result::transpose)
         .collect::<Result<Vec<_>, _>>()?;
-    // Keep the Claude entry for reach and shadowing. A shared directory
+    // Keep the Claude entry for reach. A shared directory
     // contributes one set of content findings and one inventory entry.
     let mut seen = BTreeSet::new();
     found.retain(|skill| {
@@ -159,18 +129,23 @@ fn skill_place(root: &Path, path: &Path) -> Result<Option<Place>, Error> {
     };
     let made = match found {
         Shape::SkillMd => true,
-        Shape::Folder => linked_skill(&root.join(path))?,
+        Shape::Folder => linked_skill(root, &root.join(path))?,
     };
     Ok(made.then_some(place))
 }
 
 /// Whether `dir` is a symbolic link to a folder that holds `SKILL.md`.
-fn linked_skill(dir: &Path) -> Result<bool, Error> {
-    Ok(fs::link_target(dir)?.is_some() && fs::exists(&dir.join(SKILL_MD))?)
+fn linked_skill(root: &Path, dir: &Path) -> Result<bool, Error> {
+    Ok(fs::link_target(dir)?.is_some()
+        && fs::project_path(root, dir)?
+        && fs::exists(&dir.join(SKILL_MD))?)
 }
 
 fn skill(root: &Path, place: Place, listed: &[PathBuf]) -> Result<Option<Skill>, Error> {
     let dir = root.join(place.dir());
+    if !fs::project_path(root, &dir.join(SKILL_MD))? {
+        return Ok(None);
+    }
     let Some(text) = fs::read_optional(&dir.join(SKILL_MD))? else {
         return Ok(None);
     };
@@ -208,90 +183,4 @@ fn real(root: &Path, dir: &Path) -> Result<Link, Error> {
     Ok(target
         .strip_prefix(&base)
         .map_or(Link::Outside, |inside| Link::Inside(inside.to_path_buf())))
-}
-fn user(root: &Path) -> Result<User, Error> {
-    // `$HOME` may be a symbolic link; the parent walk is resolved, so resolve it too.
-    let home = fs::home_dir().map(|home| fs::canonical(&home).unwrap_or(home));
-    let parents = fs::parent_dirs(root)?
-        .into_iter()
-        .flat_map(|dir| SKILL_ROOTS.iter().map(move |name| dir.join(name)));
-    let home_roots = home
-        .iter()
-        .flat_map(|home| HOME_ROOTS.iter().map(move |name| home.join(name)));
-    let candidates = parents
-        .chain(home_roots)
-        .fold(Vec::new(), |mut seen, path| {
-            if !seen.contains(&path) {
-                seen.push(path);
-            }
-            seen
-        });
-    let roots: Vec<OutsideRoot> = candidates
-        .into_iter()
-        .map(outside_root)
-        .filter_map(Result::transpose)
-        .collect::<Result<_, _>>()?;
-    let managed =
-        fs::read_optional(&root.join(kit::LOCK))?.map_or_else(Vec::new, |lock| kit::managed(&lock));
-    let personal = personal_texts(home.as_deref(), &roots)?;
-    Ok(User {
-        home,
-        roots,
-        managed,
-        personal,
-    })
-}
-
-/// The `SKILL.md` of each skill in the personal Claude Code root, by name.
-fn personal_texts(
-    home: Option<&Path>,
-    roots: &[OutsideRoot],
-) -> Result<Vec<(String, String)>, Error> {
-    let Some(dir) = home.map(|home| home.join(HOME_ROOTS[0])) else {
-        return Ok(Vec::new());
-    };
-    let Some(root) = roots.iter().find(|root| root.path == dir) else {
-        return Ok(Vec::new());
-    };
-    root.skills
-        .iter()
-        .map(|name| {
-            let text = fs::read_optional(&dir.join(name).join(SKILL_MD))?;
-            Ok(text.map(|text| (name.clone(), text)))
-        })
-        .filter_map(Result::transpose)
-        .collect()
-}
-
-fn outside_root(path: PathBuf) -> Result<Option<OutsideRoot>, Error> {
-    if !fs::exists(&path)? {
-        return Ok(None);
-    }
-    let mut skills = fs::tree_files(&path)?
-        .into_iter()
-        .filter_map(|file| skill_name(&path, &file).transpose())
-        .collect::<Result<Vec<_>, _>>()?;
-    skills.sort();
-    skills.dedup();
-    Ok((!skills.is_empty()).then_some(OutsideRoot { path, skills }))
-}
-
-/// The skill name that `file` (relative to the root `dir`) makes; `None` for a path that
-/// is not UTF-8.
-fn skill_name(dir: &Path, file: &Path) -> Result<Option<String>, Error> {
-    let Some(parts) = file
-        .iter()
-        .map(|part| part.to_str())
-        .collect::<Option<Vec<&str>>>()
-    else {
-        return Ok(None);
-    };
-    let Some((name, found)) = shape(&parts) else {
-        return Ok(None);
-    };
-    let made = match found {
-        Shape::SkillMd => true,
-        Shape::Folder => linked_skill(&dir.join(name))?,
-    };
-    Ok(made.then(|| name.to_owned()))
 }

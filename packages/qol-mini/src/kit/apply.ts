@@ -1,14 +1,11 @@
-import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { print } from "../io/ui.ts";
-import { KAIZEN_SKILL } from "./files.ts";
 import type { Plan } from "./plan.ts";
 import { row } from "./report.ts";
 import { saveSettings } from "./save-settings.ts";
 import { generateSounds } from "./sounds.ts";
 import type { Settings } from "./state.ts";
-
-export type Applied = { newSkillsDir: boolean };
 
 // Write the plan: missing files are created, differing ones are replaced (the
 // caller refused earlier without --replace), stale files go
@@ -17,11 +14,10 @@ export function apply(
   target: string,
   wanted: Map<string, Buffer>,
   merged: Settings,
-): Applied {
-  const newSkillsDir = p.create.includes(KAIZEN_SKILL) && !existsSync(join(target, "skills"));
+): void {
   print([`Installing into ${target}`]);
   mkdirSync(target, { recursive: true });
-  for (const relative of [...p.create, ...p.clash, ...p.refresh].toSorted()) {
+  for (const relative of [...p.create, ...p.clash].toSorted()) {
     mkdirSync(dirname(join(target, relative)), { recursive: true });
     writeFileSync(join(target, relative), wanted.get(relative) ?? "");
     row(p.create.includes(relative) ? "created" : "replaced", relative);
@@ -39,5 +35,4 @@ export function apply(
     unlinkSync(join(target, relative));
     row("removed", relative);
   }
-  return { newSkillsDir };
 }

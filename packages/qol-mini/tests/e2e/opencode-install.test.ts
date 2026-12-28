@@ -10,12 +10,12 @@ test("the opencode target: created, idempotent, refused when edited, --replace r
   const first = await kit(target, ["install", "--tab-state"]);
   expect(first.out).toContain(`Installing into ${dir}`);
   expect(first.out).toContain("created       plugins/qol-mini/index.js");
-  expect(first.out).toContain("created       commands/kaizen.md");
+  expect(first.out).not.toContain("commands/kaizen.md");
   expect(first.out).toContain("updated       cli.json");
   expect(first.out).toContain("opencode service restart");
   const cli = await readJson(dir, "cli.json");
   expect(cli["terminal"]).toStrictEqual({ title: false });
-  expect(await readdir(join(dir, "plugins/qol-mini"))).toHaveLength(6);
+  expect(await readdir(join(dir, "plugins/qol-mini"))).toHaveLength(7);
 
   const again = await kit(target, ["install", "--tab-state"]);
   expect(again.out).toContain("Nothing changed");

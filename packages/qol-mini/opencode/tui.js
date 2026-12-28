@@ -6,9 +6,10 @@
 import { Plugin } from "@opencode/plugin/tui";
 import { compactionPasses, configured, optedOut, writeMarker } from "./shared.js";
 import { wireAudio } from "./audio.js";
+import { projectKaizen } from "./project.js";
 
 const HELD_TITLE = "Compaction held back";
-const HELD_BODY = "This session's friction has not been reviewed.\nRun /kaizen to review it, then /compact again.";
+const HELD_BODY = "Ask the agent to follow .claude/skills/kaizen/SKILL.md in this project, then run /compact again.";
 
 export default Plugin.define({
   id: "qol-mini.tui",
@@ -73,7 +74,7 @@ export default Plugin.define({
             const sessionID = active();
             if (sessionID === undefined) return;
             const dir = dirOf(sessionID);
-            if (configured().kaizen && !optedOut(dir, "kaizen") && !compactionPasses(dir)) {
+            if (configured().kaizen && !optedOut(dir, "kaizen") && projectKaizen(dir) && !compactionPasses(dir)) {
               // The refusal speaks twice: a live session showed the toast alone
               // is easy to miss, so a modal carries the same words.
               ui.toast.show({

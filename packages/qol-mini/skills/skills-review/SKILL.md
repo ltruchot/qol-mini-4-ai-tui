@@ -14,12 +14,10 @@ Findings are **advisory**: they never change the gate's exit code or score.
 ## 1. Run the probes first
 
 ```sh
-npx qol-mini@{{QOL_MINI_VERSION}} vitals skills <repo>         # or: pnpm dlx qol-mini@{{QOL_MINI_VERSION}} vitals skills <repo>
+npx qol-mini@{{QOL_MINI_VERSION}} vitals skills <repo> --repo-only
 ```
 
-Run it without `--repo-only`: the user-scope probes (`SK14`, `SK15`) find skill roots above
-the repository and personal skills that shadow project ones, which change what each agent
-loads in every session here.
+Review only project skills. Skip links that resolve outside the repository.
 
 Quote the output verbatim, every line. A `fail` comes before any content review: when
 `SK06` (frontmatter YAML rejects), `SK07` (no description), `SK10` (a name an agent
@@ -34,14 +32,13 @@ When `claude` is installed (Claude Code 2.1.233 or later), also run
 frontmatter with Claude Code's own parser.
 
 Exit status: 0 = no repository probe failed, 1 = one failed, 2 = the repository cannot be
-read. User-scope findings never change it.
+read.
 
 ## 2. Read everything that is loaded
 
 Read every `SKILL.md` that `SK13` lists, in full, then every file it links to or tells the
 agent to run (`references/`, `scripts/`, command-injection lines: an exclamation mark before a
-backquoted command). Read the paths `SK14` and
-`SK15` report outside the repository only after asking. Read `AGENTS.md` (and any
+backquoted command). Stay inside the repository. Read `AGENTS.md` (and any
 `CLAUDE.md`) to know what every session already gets, and skim the manifest, scripts, and
 CI to check the commands and paths the skills name.
 

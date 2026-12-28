@@ -10,11 +10,11 @@ import { settingsWithout } from "./settings-without.ts";
 import { ownedEditable } from "./uninstall-owned.ts";
 
 // Emptied dirs go; one holding something of the user's stays
-const DIRS = ["skills/kaizen", "skills", "hooks", "sounds"];
+const DIRS = ["hooks", "sounds"];
 
-async function removeFiles(target: string): Promise<string[]> {
+function removeFiles(target: string): string[] {
   const present = (r: string): boolean => existsSync(join(target, r));
-  const owned = await ownedEditable(target);
+  const owned = ownedEditable(target);
   const removed = [...Object.keys(BUNDLES), ...SUPERSEDED, ...owned].filter(present);
   for (const relative of removed) unlinkSync(join(target, relative));
   if (present("state")) {
@@ -33,11 +33,11 @@ async function removeFiles(target: string): Promise<string[]> {
 
 // Remove what install added, from both targets. Configs first: one that fails
 // to parse stops the run before any hook it wires loses its script.
-export async function runUninstall(): Promise<number> {
+export function runUninstall(): number {
   const target = configDir();
   const cleaned = cleanConfig(target, "settings.json", settingsWithout);
   const open = uninstallOpen();
-  const removed = await removeFiles(target);
+  const removed = removeFiles(target);
   for (const relative of removed) row("removed", relative);
   const touched = removed.length > 0 || cleaned || open;
   print([

@@ -4,16 +4,17 @@ import { cleanConfig } from "../kit/clean-config.ts";
 import { row } from "../kit/report.ts";
 import { cliWithout } from "./cli-without.ts";
 import { opencodeDir } from "./config-dir.ts";
-import { DIRS, KAIZEN_COMMAND, PLUGIN_FILES } from "./files.ts";
-
-const FILES = [...PLUGIN_FILES, KAIZEN_COMMAND];
+import { DIRS, PLUGIN_FILES } from "./files.ts";
+import { staleCommand } from "./payloads.ts";
 
 // Remove what install added to the OpenCode config dir. cli.json first: one
 // that fails to parse stops the run before any file goes.
 export function uninstallOpen(): boolean {
   const target = opencodeDir();
   const cleaned = cleanConfig(target, "cli.json", cliWithout);
-  const removed = FILES.filter((r) => existsSync(join(target, r)));
+  const removed = [...PLUGIN_FILES, ...staleCommand(target)].filter((r) =>
+    existsSync(join(target, r)),
+  );
   for (const relative of removed) {
     unlinkSync(join(target, relative));
     row("removed", relative);

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { appendFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { kit, openDir } from "../helpers/kit.ts";
@@ -19,14 +19,15 @@ test("a settings.json that does not parse stops uninstall before any file goes",
   await cleanup(target);
 });
 
-test("uninstall keeps a replaced sound and an edited skill, and names them", async () => {
+test("uninstall keeps a replaced sound and leaves personal skills alone", async () => {
   const target = await tmpDir();
   await kit(target, ["install"]);
   await writeFile(join(target, "sounds/done.wav"), "mine");
-  await appendFile(join(target, "skills/kaizen/SKILL.md"), "\nMy own step.\n");
+  await mkdir(join(target, "skills/kaizen"), { recursive: true });
+  await writeFile(join(target, "skills/kaizen/SKILL.md"), "\nMy own step.\n");
   const run = await kit(target, ["uninstall"]);
   expect(run.out).toContain("kept, edited  sounds/done.wav");
-  expect(run.out).toContain("kept, edited  skills/kaizen/SKILL.md");
+  expect(run.out).not.toContain("skills/kaizen");
   expect(run.out).toContain("removed       sounds/needs-you.wav");
   expect(existsSync(join(target, "sounds/done.wav"))).toBe(true);
   expect(existsSync(join(target, "skills/kaizen/SKILL.md"))).toBe(true);

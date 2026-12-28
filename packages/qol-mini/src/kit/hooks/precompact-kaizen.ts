@@ -7,6 +7,7 @@
 //   precompact-kaizen.js --release        write the token for the current dir
 //   precompact-kaizen.js --token          print the token path, nothing else
 //   precompact-kaizen.js --after-compact  SessionStart `compact`: name TODO.md
+import { projectKaizen } from "../../../opencode/project.js";
 import { afterCompact } from "./after-compact.ts";
 import { BLOCKED, compactionPasses } from "./compact-gate.ts";
 import { release, RELEASED, tokenFor } from "./kaizen-token.ts";
@@ -30,7 +31,7 @@ function mark(state: State, cwd: string): void {
 function gate(data: Payload | null): number {
   if (data === null) return 0;
   const cwd = cwdOf(data);
-  const passes = optedOut(cwd, "kaizen") || compactionPasses(data, cwd);
+  const passes = optedOut(cwd, "kaizen") || !projectKaizen(cwd) || compactionPasses(data, cwd);
   if (!optedOut(cwd, "tab")) mark(passes ? "working" : "blocked", cwd);
   if (passes) return 0;
   process.stderr.write(`${BLOCKED}\n`);

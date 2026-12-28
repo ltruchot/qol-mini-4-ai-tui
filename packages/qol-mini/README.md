@@ -7,8 +7,8 @@ both agents. One install wires both agents.
 
 | Command | Scope | Does |
 |---|---|---|
-| `qol-mini install` | global | hooks, status line, sounds, tab marker, the kaizen review before `/compact`, the OpenCode plugin |
-| `qol-mini skills install qa-pr ./my-project` | project | renders shipped skills into `.claude/skills/`, read by both agents; merges local edits on update |
+| `qol-mini install` | global | hooks, status line, sounds, tab marker, project Kaizen gate, OpenCode plugin; no global skill installation or tracking |
+| `qol-mini skills install qa-pr ./my-project` | project | renders shared skills into `.agents/skills/` with links in `.claude/skills/`; merges local edits on update |
 | `qol-mini skills catalog sync` | user cache | refreshes approved third-party document revisions |
 | `qol-mini skills outdated ./one ./two --upstream` | projects | compares installed, approved and upstream revisions |
 | `qol-mini skills update --fleet ./one ./two --dry-run` | projects | previews updates to managed skills |
