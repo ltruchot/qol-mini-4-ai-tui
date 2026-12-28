@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { cli, project } from "../helpers/cli.ts";
@@ -31,6 +31,10 @@ test("a personal namesake never enters project reports", async () => {
   expect((await cli(root, ["list", join(root, ".home")])).code).toBe(1);
   const config = { CLAUDE_CONFIG_DIR: join(root, ".claude") };
   expect((await cli(root, ["list"], config)).code).toBe(1);
+  const alias = join(root, "alias");
+  await symlink(root, alias, "junction");
+  const linked = { CLAUDE_CONFIG_DIR: join(alias, ".claude") };
+  expect((await cli(root, ["list"], linked)).code).toBe(1);
   expect((await cli(root, ["list"], { HOME: root, USERPROFILE: root })).code).toBe(1);
   await cleanup(root);
 });

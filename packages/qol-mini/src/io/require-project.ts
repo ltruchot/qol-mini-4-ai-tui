@@ -21,11 +21,11 @@ export function requireProject(root: string): void {
     join(home, ".claude"),
     join(home, ".agents"),
     join(home, ".opencode"),
-  ];
+  ].flatMap((base) => [resolve(base), real(base)]);
   if (
     dir === dirname(dir) ||
     relative(home, dir) === "" ||
-    scopes.some((base) => inside(resolve(base), dir) || inside(resolve(base), resolve(root)))
+    scopes.some((base) => inside(base, dir) || inside(base, resolve(root)))
   )
     throw new KitError(
       "Skills are project-only. Choose a project outside user configuration directories.",
@@ -39,8 +39,12 @@ export function requireProject(root: string): void {
     ".opencode/skills",
     ".opencode/skill",
   ]) {
-    const target = join(dir, name);
-    if (!inside(dir, real(target)) || scopes.some((base) => relative(resolve(base), target) === ""))
+    const target = resolve(root, name);
+    const dest = real(join(dir, name));
+    const shared = scopes.some(
+      (base) => relative(base, target) === "" || relative(base, dest) === "",
+    );
+    if (!inside(dir, dest) || shared)
       throw new KitError(`Expected a project-local directory: ${target}`);
   }
 }
