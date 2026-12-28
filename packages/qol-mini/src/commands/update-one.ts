@@ -11,7 +11,7 @@ import type { Ctx } from "./context.ts";
 import { previewPlan } from "./preview.ts";
 import { planUpdate, type UpdateInput } from "./update-plan.ts";
 
-export async function applyUpdate(ctx: Ctx, input: UpdateInput): Promise<boolean> {
+export async function applyUpdate(ctx: Ctx, input: UpdateInput, command = false): Promise<boolean> {
   const { found, entry, answers } = input;
   const { skill } = found;
   const name = skill.name;
@@ -23,7 +23,7 @@ export async function applyUpdate(ctx: Ctx, input: UpdateInput): Promise<boolean
     knownAnswers(ctx, name, entry),
     answers,
   );
-  if (planned.idle) info(`${name}: nothing to write`);
+  if (planned.idle && !command) info(`${name}: nothing to write`);
   else {
     print(previewPlan(planned.plan, planned.disk));
     if (ctx.dryRun) {
@@ -41,6 +41,6 @@ export async function applyUpdate(ctx: Ctx, input: UpdateInput): Promise<boolean
   });
   if (applied.conflicts.length > 0)
     warn(`${name}: resolve conflicts in ${applied.conflicts.join(", ")}`);
-  else success(`${name}: ${applied.changed} file(s) written`);
+  else success(`${name}: ${applied.changed + Number(command)} file(s) written`);
   return true;
 }

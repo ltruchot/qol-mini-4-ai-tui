@@ -6,6 +6,7 @@ import { fail, info, outro, success } from "../io/ui.ts";
 import { type ProjectOpts, loadContext } from "./context.ts";
 import { cmdIntro, TOOL } from "./intro.ts";
 import { splitArgs } from "./targets.ts";
+import { planCommand } from "./kaizen-command.ts";
 
 // Managed skills only: backup, dir, lock entry, secrets, gitignore line
 export async function runRemove(args: string[], opts: ProjectOpts): Promise<void> {
@@ -15,6 +16,7 @@ export async function runRemove(args: string[], opts: ProjectOpts): Promise<void
   if (names.length === 0) fail("name at least one skill");
   for (const name of names) {
     if (!isManaged(ctx.lock, name)) fail(`${name} is not managed by ${TOOL}`);
+    planCommand(ctx, name, true);
   }
   if (ctx.dryRun) {
     info(`dry run, would remove ${names.join(", ")}`);

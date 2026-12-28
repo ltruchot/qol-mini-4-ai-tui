@@ -10,6 +10,7 @@ import { type Bank, findSkill } from "./banks.ts";
 import type { Ctx } from "./context.ts";
 import { externalStatus } from "../catalog/status.ts";
 import { missingAlias } from "../io/project-dir.ts";
+import { skillJob } from "../io/skill-job.ts";
 
 export async function checkOne(
   ctx: Ctx,
@@ -38,5 +39,10 @@ export async function checkOne(
     frozenRenderedHash,
   });
   if (frozen && frozenRenderedHash === undefined) statuses.push("unverified");
+  if (name === "kaizen" && entry.sourceType === "local") {
+    const command = skillJob(ctx.p.root, "kaizenCommand");
+    if (command === "missing") statuses.push(entry.kaizenCommand ? "missing" : "update");
+    if (command === "custom" && entry.kaizenCommand) statuses.push("drift");
+  }
   return statuses.filter((s, _i, all) => s !== "ok" || all.length === 1);
 }

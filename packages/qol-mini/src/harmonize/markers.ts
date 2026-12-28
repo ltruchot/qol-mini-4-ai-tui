@@ -34,6 +34,8 @@ export async function markers(lay: Layout, state: RulesState): Promise<Markers> 
     commands: await mds(lay.ocCommands, "commands", names),
     agents: await mds(lay.ocAgents, "agents", names),
   };
+  if (oc.commands.includes("kaizen.md") && skillJob(lay.root, "kaizenCommand") === "matching")
+    oc.commands = oc.commands.filter((name) => name !== "kaizen.md");
   const flags = [cc.settings, cc.local, cc.mcp, state !== "pure"];
   const ccScore = score(cc.commands, cc.agents, cc.skills, flags);
   const ocScore = score(oc.commands, oc.agents, [], [oc.config, state !== "claude-only"]);

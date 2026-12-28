@@ -9,7 +9,7 @@ import { wireAudio } from "./audio.js";
 import { projectKaizen } from "./project.js";
 
 const HELD_TITLE = "Compaction held back";
-const HELD_BODY = "Ask the agent to follow .claude/skills/kaizen/SKILL.md in this project, then run /compact again.";
+const HELD_BODY = "Run /kaizen, then /compact again. If the command is missing, ask the agent to follow .claude/skills/kaizen/SKILL.md.";
 
 export default Plugin.define({
   id: "qol-mini.tui",

@@ -21,6 +21,7 @@ export const LockEntry = z.object({
   files: z.record(z.string().regex(REL), z.string().regex(SHA256)),
   answers: z.record(z.string(), z.string()),
   secrets: z.array(z.string()),
+  kaizenCommand: z.literal(true).optional(),
 });
 
 // Keys are skill names, path is pinned to .claude/skills/<name>: a lock cannot escape.

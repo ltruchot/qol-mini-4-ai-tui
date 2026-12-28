@@ -105,6 +105,8 @@ points to the file to read.
 
 - Skills stay in the project (ADR 0015). Never offer, install, scan, track or
   remove global skills. State this at install time, including on updates.
+- Project Kaizen includes `.opencode/commands/kaizen.md`. Journal the command
+  with the skill; remove only a recorded, unchanged copy.
 - One bank: `packages/qol-mini/skills/`, shipped in the package. `QOL_MINI_BANK`
   points the CLI at another directory; the tests use it.
 - Third-party documents belong in `catalog.json`, never in the native bank.

@@ -14,6 +14,14 @@ templates from `packages/qol-mini/skills/` and an index of third-party documents
 `--global` is rejected. Existing personal copies can still take precedence in an agent.
 Review them yourself before moving any conflicting copy out of the agent's skill paths.
 Install `kaizen` in each project that needs the compaction gate.
+The interactive `qol-mini install` offers it by default in the current Git
+checkout when the gate is enabled. The skill picker preselects it alongside
+managed skills. Explicit skill names and unattended installs keep their scope.
+
+`qol-mini skills install kaizen .` also adds `.opencode/commands/kaizen.md`.
+Rerun it to supply a missing command. Commit the command with the skill and
+lock. Existing commands stay in place. Removal deletes only an unchanged
+command recorded by the kit (`skills.kaizen.kaizenCommand` in the lock).
 
 ## Commands
 

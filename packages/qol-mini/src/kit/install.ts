@@ -6,10 +6,11 @@ import { print } from "../io/ui.ts";
 import { applyOpen } from "../opencode/apply.ts";
 import { openIdle, planOpen } from "../opencode/plan.ts";
 import { apply } from "./apply.ts";
-import { hints } from "./hints.ts";
+import { hints, SKILL_SCOPE } from "./hints.ts";
 import { interview } from "./interview.ts";
 import { asks, parse } from "./parse.ts";
 import { payloads } from "./payloads.ts";
+import { offerKaizen } from "./project-kaizen.ts";
 import { sameSettings } from "./diff.ts";
 import { idle, plan } from "./plan.ts";
 import { printClash, printOptout } from "./report.ts";
@@ -17,10 +18,7 @@ import { settingsFor } from "./settings.ts";
 import { installedState, type Settings } from "./state.ts";
 
 export async function runInstall(argv: string[]): Promise<number> {
-  print([
-    "Skills are project-only. qol-mini never installs, scans, or tracks global skills.",
-    "Existing global copies stay in place and may take precedence. For project Kaizen: qol-mini skills install kaizen .",
-  ]);
+  print(SKILL_SCOPE);
   const target = configDir();
   const installed = installedState(target);
   const asking = asks(argv, stdinIsConsole());
@@ -41,10 +39,11 @@ export async function runInstall(argv: string[]): Promise<number> {
   if (idle(p) && openIdle(o)) {
     print([`Already installed in ${target} and ${o.target}. Nothing changed.`]);
     printOptout();
-    return 0;
+  } else {
+    apply(p, target, wanted, merged);
+    const open = applyOpen(o);
+    hints(chosen, before, merged, p.settings, p.stale.length > 0, open);
   }
-  apply(p, target, wanted, merged);
-  const open = applyOpen(o);
-  hints(chosen, before, merged, p.settings, p.stale.length > 0, open);
+  if (asking && chosen.kaizen) await offerKaizen();
   return 0;
 }

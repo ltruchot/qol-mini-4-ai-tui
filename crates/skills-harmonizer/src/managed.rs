@@ -251,10 +251,11 @@ pub(super) fn run(root: &Path, input: &Value) -> io::Result<Value> {
         let base = root.join(".claude");
         let lock = path(&base, "qol-mini.lock.json")?;
         journal::check_lock(&lock, &input["lock"])?;
-        let next = next_lock(input)?;
+        let mut next = next_lock(input)?;
         let dir = destination(root, input, log)?;
         ignore(&base, input, log)?;
         let mut result = publish(&dir, input, log)?;
+        crate::kaizen::sync(root, input, &mut next, log)?;
         let local = path(&base, LOCAL)?;
         check_local(&local, input)?;
         let secrets = input["local"]

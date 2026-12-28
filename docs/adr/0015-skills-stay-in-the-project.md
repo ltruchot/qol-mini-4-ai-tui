@@ -13,8 +13,9 @@ boundary before asking about hooks. The project lock is the only skill inventory
 The catalog cache holds source revisions only.
 
 The optional compaction hook and plugin require a Claude entry resolving to a
-project file. The OpenCode plugin names that file directly. No global command
-loads a skill by name. `SK14` and `SK15` remain reserved as `n/a` (ADR 0008).
+project file. The project skill supplies `/kaizen` through a local OpenCode
+command in the same write transaction. No global command loads a skill by name.
+`SK14` and `SK15` remain reserved as `n/a` (ADR 0008).
 This supersedes the global delivery portion of ADR 0011.
 
 ## Consequences

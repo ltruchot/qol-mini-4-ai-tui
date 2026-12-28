@@ -6,6 +6,11 @@ import type { Settings } from "./state.ts";
 
 const titleOff = (data: Settings): unknown => (data["env"] as Settings | undefined)?.[TITLE_OFF];
 
+export const SKILL_SCOPE = [
+  "Skills are project-only. qol-mini never installs, scans, or tracks global skills.",
+  "Existing global copies stay in place and may take precedence. For project Kaizen: qol-mini skills install kaizen .",
+];
+
 // The OpenCode plugin loads at service start: it is named when its files moved.
 export function hints(
   chosen: Chosen,

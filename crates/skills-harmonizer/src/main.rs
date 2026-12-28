@@ -14,6 +14,7 @@ mod disk;
 mod gsd;
 mod harmony;
 mod journal;
+mod kaizen;
 mod layout;
 mod lsp;
 mod managed;
@@ -45,6 +46,7 @@ fn run() -> io::Result<Value> {
     let root = std::path::absolute(root)?;
     disk::guard(&root)?;
     match request.get("job").and_then(Value::as_str) {
+        Some("kaizenCommand") => kaizen::inspect(&root),
         Some("harmonize") => harmony::run(&root, &request),
         Some("previewUndo" | "restore") => restore::run(&root, &request),
         Some("save" | "delete") => managed::run(&root, &request),

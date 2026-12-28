@@ -20,6 +20,8 @@ mod content;
 mod gsd;
 #[path = "job/harmony.rs"]
 mod harmony;
+#[path = "job/kaizen.rs"]
+mod kaizen;
 #[path = "job/managed.rs"]
 mod managed;
 #[path = "job/portability.rs"]

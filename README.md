@@ -85,6 +85,7 @@ pnpm dlx qol-mini vitals . --repo-only
 | `qol-mini install` asks | When |
 |---|---|
 | four yes/no questions: gauge, sounds, project Kaizen gate, tab marker | no option and a real console |
+| install the local `/kaizen` skill and OpenCode command (default yes) | interactive install in a Git checkout with the gate enabled |
 | two numbers: the orange and the red threshold | the gauge answered yes |
 | nothing | any option, or a stdin that is not a console |
 
@@ -164,7 +165,7 @@ Removes what was installed, nothing else.
 | Feature | In Claude Code | In OpenCode |
 |---|---|---|
 | Skills | `.claude/skills/<name>` links to `.agents/skills/<name>`; `/name` | `.agents/skills/<name>`; loaded by the agent or `@name` |
-| Project Kaizen | `/kaizen` | ask the agent to follow `.claude/skills/kaizen/SKILL.md` |
+| Project Kaizen | `/kaizen` from the project skill | `/kaizen` from `.opencode/commands/kaizen.md` |
 | `/compact` gate | a `PreCompact` hook | the plugin's `/compact` entry waits for review; the built-in entry compacts ungated |
 | [Sounds](#sounds) outside Orca | hook | TUI plugin; `attention.sound: false` prevents duplicate playback |
 | Tab marker | a hook emits the title sequence | `/dev/tty` and `terminal.title: false`; unavailable on native Windows |
@@ -342,7 +343,7 @@ Shipped in the package: `agents-md-review`, `css-modern`, `datastar`, `npm-vulne
 
 ```bash
 qol-mini skills install qa-pr ./my-project    # into ./my-project/.agents/skills/qa-pr
-qol-mini skills install ./my-project          # pick from a list; without a console, the installed ones
+qol-mini skills install ./my-project          # Kaizen and managed skills preselected; without a console, managed skills only
 qol-mini skills update ./my-project           # merge the kit's changes, keep local edits
 qol-mini skills install --replace ./my-project   # take the kit's version of every edited file
 qol-mini skills list ./my-project             # alias: ls
@@ -471,6 +472,7 @@ asks the same file the same questions: one opt-out covers both agents.
 └── cli.json                    attention sounds + terminal.title, merged
 
 <project>/.agents/skills/<name>/  shared skill files
+<project>/.opencode/commands/kaizen.md  project /kaizen command
 <project>/.claude/
 ├── skills/<name>               relative link to ../../.agents/skills/<name>
 ├── qol-mini.lock.json          what was installed, with hashes and answers
@@ -511,7 +513,8 @@ Release: [docs/release.md](docs/release.md).
 | CI: Linux | the Rust gates' own chain: tests, container tests, branch coverage |
 | WSL2 | `qol-mini vitals` against the native binaries: same output and exit status on six trees, both gates, both scopes |
 | WSL2, VS Code, a live session | the tab marker, the sounds, `/compact` held back then released by `/kaizen` |
-| WSL2, the OpenCode service and TUI, live sessions | plugin loading, tab markers, compaction token, modal and toast; project-only Kaizen unverified live |
+| WSL2, the OpenCode service and TUI, live sessions | plugin loading, tab markers, compaction token, modal and toast |
+| Linux, OpenCode 2.6.7, isolated service | project `/kaizen` listed once by `/api/command`; review execution unverified |
 | WSL2, Node 24 | `harmonize --dry-run` on four real repos (this kit and three legacy-layout repos, one of them a monorepo) and `harmonize scan` over a 24-repo workspace |
 | WSL2, OpenCode 2.1.2, isolated `HOME` and `XDG_*` | a harmonized Claude Code repo loads in OpenCode: the `permissions` and `mcp.servers` in `debug config`, the agent and its allowlist in `debug agents`, the command in `GET /api/command` |
 | CI: Windows | the `vitals` tests: both gates, the `agents-md` output equal to the native one |

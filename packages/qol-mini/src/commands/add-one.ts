@@ -10,6 +10,7 @@ import { knownAnswers } from "./answers-known.ts";
 import type { Found } from "./banks.ts";
 import type { Ctx } from "./context.ts";
 import { previewInstall } from "./preview.ts";
+import { planCommand } from "./kaizen-command.ts";
 
 // Install one skill into an empty slot, mutates ctx.lock and ctx.local
 export async function addOne(ctx: Ctx, found: Found): Promise<void> {
@@ -22,6 +23,7 @@ export async function addOne(ctx: Ctx, found: Found): Promise<void> {
   const answers = await collectAnswers(skill.manifest, known, ctx.yes);
   const rendered = renderTree(skill.files, skill.manifest, answers);
   const disk = present ? await readTree(dir) : null;
+  planCommand(ctx, skill.name);
   print(previewInstall(rendered, disk));
   if (ctx.dryRun) {
     info(`${skill.name}: dry run, nothing written`);
