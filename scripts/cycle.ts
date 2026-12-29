@@ -1,10 +1,10 @@
-// CI: assert what the install cycle left in CLAUDE_CONFIG_DIR
+// CI: assert what the install cycle left in the selected checkout
 import { execFileSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const target = process.env.CLAUDE_CONFIG_DIR ?? "";
-const text = readFileSync(join(target, "settings.json"), "utf8");
+const target = join(process.cwd(), "project/.claude/qol-mini");
+const text = readFileSync(join(target, "../settings.local.json"), "utf8");
 const data = JSON.parse(text) as { hooks?: Record<string, unknown> };
 
 function assert(ok: boolean, what: string): void {

@@ -28,7 +28,7 @@ export const EVENTS = [
 // Hook paths are written with backslashes on Windows: normalize, then match
 export function isOurs(handler: Handler): boolean {
   const line = [handler.command ?? "", ...(handler.args ?? [])].join(" ").replaceAll("\\", "/");
-  return OURS.some((mark) => line.includes(mark));
+  return OURS.some((mark) => line.includes(`/.claude/qol-mini/${mark}`));
 }
 
 // `hooks` without our handlers on the events we write to. Groups left empty

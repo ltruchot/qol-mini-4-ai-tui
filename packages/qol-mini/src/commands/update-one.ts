@@ -34,7 +34,7 @@ export async function applyUpdate(ctx: Ctx, input: UpdateInput, command = false)
   }
   if (ctx.dryRun) return false;
   const secret = splitAnswers(skill.manifest, answers).secret;
-  await putTemplate(skill.templateHash, skill.files);
+  await putTemplate(ctx.p.root, skill.templateHash, skill.files);
   const applied = writeSkill(ctx, name, entryFor(found, planned.theirs, answers), secret, {
     actions: planned.plan.map(wireAction),
     disk: files(planned.disk),

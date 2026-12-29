@@ -2,6 +2,7 @@ import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { writeFileAtomic } from "../io/atomic.ts";
 import type { Settings } from "./state.ts";
+import { SETTINGS } from "./project.ts";
 
 const two = (value: number): string => String(value).padStart(2, "0");
 
@@ -29,4 +30,4 @@ export function saveNamed(target: string, name: string, data: Settings): string 
 }
 
 export const saveSettings = (target: string, data: Settings): string | null =>
-  saveNamed(target, "settings.json", data);
+  saveNamed(dirname(target), SETTINGS, data);

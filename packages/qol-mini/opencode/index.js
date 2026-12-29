@@ -41,9 +41,9 @@ export default Plugin.define({
         try {
           if (event.type !== "session.compaction.ended") continue;
           const dir = event.location?.directory ?? "";
-          if (!configured().kaizen || optedOut(dir, "kaizen") || !projectKaizen(dir)) continue;
+          if (!configured(dir).kaizen || optedOut(dir, "kaizen") || !projectKaizen(dir)) continue;
           const text = reminder(dir);
-          if (text !== undefined && oncePerEvent(event.id))
+          if (text !== undefined && oncePerEvent(event.id,dir))
             await ctx.session.synthetic({ sessionID: event.data.sessionID, text });
         } catch {
           // one unreadable event never stops the stream

@@ -30,7 +30,7 @@ test("local secrets file is private and sorted", async () => {
 
 test("paths, cache, local bank", async () => {
   expect(findRoot("/nonexistent/deep")).toBe("/nonexistent/deep");
-  expect(cacheRoot({ XDG_CACHE_HOME: "/c" })).toBe(join("/c", "qol-mini"));
+  expect(cacheRoot("/c")).toBe(join("/c", ".claude/.qol-mini-cache"));
   const bank = join(import.meta.dirname, "../fixtures/bank-v1/skills");
   const res = await fetchLocal(bank);
   expect(res.sha).toMatch(/^local:[0-9a-f]{64}$/);

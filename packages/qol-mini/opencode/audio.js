@@ -1,9 +1,9 @@
 // WSL: keep device initialization and native diagnostics outside the TUI.
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { homedir } from "node:os";
+import { runtimeDir } from "./project.js";
 import { join } from "node:path";
-import { claudeDir, configured, oncePerEvent, optedOut } from "./shared.js";
+import { configured, oncePerEvent, optedOut } from "./shared.js";
 import { inOrca, onPath, playerFor } from "./players.js";
 
 // Only WAV bytes cross the pipe. No path or session text enters the command.
@@ -35,16 +35,12 @@ export function playWindows(bytes) {
 }
 
 async function notify(name, dir, key) {
-  if (!configured().sounds || optedOut(dir, "sounds")) return;
-  const base = process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
-  const { attention } = JSON.parse(await readFile(join(base, "opencode", "cli.json"), "utf8"));
-  const sounds = join(claudeDir(), "sounds");
-  if (attention?.sound !== false || attention.sounds?.done !== join(sounds, "done.wav")) return;
-  const volume = attention.volume ?? 1;
-  if (!(volume > 0)) return;
+  if (!configured(dir).sounds || optedOut(dir, "sounds")) return;
+  const sounds = join(runtimeDir(dir), "sounds");
+  const volume = 1;
   const file = join(sounds, `${name}.wav`);
   const bytes = await readFile(file);
-  if (key && !oncePerEvent(`audio-${key}`)) return;
+  if (key && !oncePerEvent(`audio-${key}`,dir)) return;
   if (!(process.platform === "linux" && process.env.WSL_INTEROP && onPath("powershell.exe"))) {
     const [program, ...args] = playerFor(file, process.platform, volume) ?? [];
     if (!program) return;

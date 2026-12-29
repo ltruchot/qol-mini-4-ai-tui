@@ -4,7 +4,7 @@ import { expect, test } from "vite-plus/test";
 import { kit, settings } from "../helpers/kit.ts";
 import { cleanup, tmpDir } from "../helpers/tmp.ts";
 
-const tab = "hooks/tab-state.mjs";
+const tab = ".claude/qol-mini/hooks/tab-state.mjs";
 
 test("created if missing, left if identical, refused if different, --replace overwrites", async () => {
   const target = await tmpDir();
@@ -26,12 +26,12 @@ test("created if missing, left if identical, refused if different, --replace ove
   expect(refused.out).toContain(join(target, tab));
   expect(refused.out).toContain("Nothing was written");
   expect(await readFile(join(target, tab), "utf8")).toContain("edited by hand");
-  await writeFile(join(target, "sounds/done.wav"), "mine");
+  await writeFile(join(target, ".claude/qol-mini/sounds/done.wav"), "mine");
   const replaced = await kit(target, ["install", "--replace"]);
   expect(replaced.out).toContain("replaced      hooks/tab-state.mjs");
   expect(replaced.out).not.toContain("new session");
   expect(await readFile(join(target, tab), "utf8")).not.toContain("edited by hand");
-  expect(await readFile(join(target, "sounds/done.wav"), "utf8")).toBe("mine");
+  expect(await readFile(join(target, ".claude/qol-mini/sounds/done.wav"), "utf8")).toBe("mine");
   await cleanup(target);
 });
 

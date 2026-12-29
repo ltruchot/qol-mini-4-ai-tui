@@ -13,15 +13,3 @@ export const BUNDLES: Record<string, string> = {
   [KAIZEN]: "precompact-kaizen.js",
   [PLAY]: "play.js",
 };
-
-// Files of past releases, deleted on install: pruning their handlers is not
-// enough, dead copies would stay next to the live ones.
-export const SUPERSEDED = [
-  "statusline-context.py",
-  "hooks/tab-state.py",
-  "hooks/precompact-kaizen.py",
-  "hooks/precompact-friction.py",
-  "sounds/play.py",
-  "sounds/play.sh",
-  "state/friction-review.md",
-];

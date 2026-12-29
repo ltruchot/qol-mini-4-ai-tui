@@ -114,7 +114,7 @@ for), `argument-hint`, `permissionMode`, an unmapped model, `${VAR:-default}`
 `opencode.json`, `opencode.jsonc`, `settings.json` and `.mcp.json` are
 patched in place: only the keys the kit owns move, comments, key order and
 indent stay. The run backs up what it changes in
-`~/.cache/qol-mini/harmony/<repo>/`, outside the repo. A file changed since
+`.claude/.qol-mini-cache/harmony/`, ignored by Git. A file changed since
 the last run needs `--replace`. `settings.local.json` is machine-local and is
 never converted.
 

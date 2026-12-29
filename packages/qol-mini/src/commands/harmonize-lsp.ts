@@ -20,6 +20,7 @@ export function auditLsp(
   if (!selector(only)("lsp")) return {};
   try {
     const report = skillJob(hRoot(opts, project), "lsp", {
+      user: opts.userLsp === true,
       probe: opts.probe === true,
       languages: opts.languages,
     });

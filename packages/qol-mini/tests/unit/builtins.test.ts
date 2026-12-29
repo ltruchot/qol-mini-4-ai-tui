@@ -23,10 +23,10 @@ test("the pin is the kit version on install, the recorded one under check", () =
 test("a project release names no machine path, and is computed from the pin", () => {
   const recorded = { RELEASE_COMMAND: "elsewhere", QOL_MINI_VERSION: "0.1.0" };
   expect(builtinAnswers(manifest("kaizen"))["RELEASE_COMMAND"]).toBe(
-    `npx qol-mini@${VERSION} kaizen release`,
+    "npm --prefix .claude/qol-mini run release",
   );
   expect(builtinAnswers(manifest("kaizen"), recorded)["RELEASE_COMMAND"]).toBe(
-    "npx qol-mini@0.1.0 kaizen release",
+    "npm --prefix .claude/qol-mini run release",
   );
 });
 

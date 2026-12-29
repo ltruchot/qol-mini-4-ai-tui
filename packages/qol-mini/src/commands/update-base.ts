@@ -5,8 +5,12 @@ import { warn } from "../io/ui.ts";
 import type { Found } from "./banks.ts";
 
 // Template as installed, from the cache; without it local edits become conflicts
-export async function baseSkill(found: Found, entry: LockEntry): Promise<Skill | undefined> {
-  const cached = await getTemplate(entry.templateHash);
+export async function baseSkill(
+  root: string,
+  found: Found,
+  entry: LockEntry,
+): Promise<Skill | undefined> {
+  const cached = await getTemplate(root, entry.templateHash);
   if (cached !== null) return skillFromFiles(found.skill.name, "cache", cached);
   warn(`${found.skill.name}: base template not in cache, local edits become conflicts`);
   return undefined;

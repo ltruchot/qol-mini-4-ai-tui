@@ -19,6 +19,7 @@ export type HOpts = {
   reflow?: boolean;
   only?: unknown;
   probe?: boolean;
+  userLsp?: boolean;
   languages?: string;
 };
 

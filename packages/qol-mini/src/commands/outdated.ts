@@ -8,11 +8,11 @@ import { loadContext, type ProjectOpts } from "./context.ts";
 type Options = ProjectOpts & { upstream?: boolean };
 
 async function outdated(projects: string[], opts: Options): Promise<number> {
-  const bank = await loadBank();
   const rows: Row[] = [];
   const latest = new Map<string, string>();
   for (const project of projects.length > 0 ? projects : [undefined]) {
     const ctx = await loadContext(opts, project);
+    const bank = await loadBank(ctx.p.root);
     for (const name of managedNames(ctx.lock)) {
       const entry = ctx.lock.skills[name];
       if (entry === undefined) continue;

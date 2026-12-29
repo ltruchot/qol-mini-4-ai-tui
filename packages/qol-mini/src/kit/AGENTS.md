@@ -1,4 +1,4 @@
-# The global kit: hooks, installer, status line
+# The project kit: hooks, installer, status line
 
 Sources: `packages/qol-mini/src/kit/` (`hooks/` holds the delivered scripts). The
 OpenCode faces of the same features are ruled in `packages/qol-mini/opencode/AGENTS.md`.
@@ -144,10 +144,10 @@ OpenCode faces of the same features are ruled in `packages/qol-mini/opencode/AGE
 - The installer reads the bundles from `dist/`: build before `install` from a clone.
 - Every delivered file is created if missing, left if identical, and if different
   **nothing at all is written** and the files are named. `--replace` overwrites.
-- `settings.json` is written, with a `.bak-` copy, only when the merge changes it.
+- `.claude/settings.local.json` is written, with a `.bak-` copy, only when the merge changes it.
   Same for `uninstall`. Every config write is a temp file then a rename
-  (`writeFileAtomic`); a symlinked file is written at its target.
-- `uninstall` cleans `settings.json` and `cli.json` before it removes a file: a
+  (`writeFileAtomic`); reject symlinks in project install targets.
+- `uninstall` cleans project-local settings before it removes a file: a
   config that fails to parse stops it with every hook still pointing at its
   script. A sound that differs from what install delivers is kept and named.
 - Sound files are never regenerated: users drop their own.
@@ -155,12 +155,8 @@ OpenCode faces of the same features are ruled in `packages/qol-mini/opencode/AGE
   With nothing of ours in `settings.json`, the base is the defaults. `--defaults` is
   the only reset. Each feature has both flags.
 - The installer purges its own handlers before adding the enabled ones.
-  `withoutOurs()` is shared with `uninstall`. `OURS` matches a script without its
-  extension, so a handler on a `.py` or `.sh` copy goes too. When a delivered file is
-  renamed, add the old name to `OURS` and `SUPERSEDED`.
-- Superseded files are removed last, after `settings.json` is written. A running
-  session reloads hooks through a file watcher, after a delay: until then it calls
-  the handlers it holds, on files that are gone. `install` says so when it removes one.
+  `withoutOurs()` is shared with `uninstall`. Match only the project's
+  `.claude/qol-mini/` handlers.
 - A new Claude Code session is needed only for changes to the `env` block.
 - An editor `settings.json` is JSONC: insert the key textually, never parse and
   reserialize.
@@ -181,7 +177,7 @@ OpenCode faces of the same features are ruled in `packages/qol-mini/opencode/AGE
 
 ## Method
 
-- Instrument the installed copy in `~/.claude/hooks/`: scripts are re-read on each
+- Instrument the installed copy in `.claude/qol-mini/hooks/`: scripts are re-read on each
   call, so a probe works without restart. Reinstall with `--replace` after.
 - A hook that returns `additionalContext` leaves no transcript entry and no
   terminal output. Running it by hand proves the script, not the wiring: for

@@ -312,17 +312,21 @@ Stay inside the working directory. Never `~/.claude/CLAUDE.md`.
 
 ## 6. Clear the block
 
-When the review is done — including when it turned up nothing — run the release
-**from the session's primary working directory**. The token is keyed by the
-directory, and the shell keeps whatever one an earlier call left it in, so
-releasing from the wrong place arms another project and the block comes back
-here:
+After the review, even with no findings, release once. The gate can run through
+Claude Code's project-local settings or the OpenCode plugin. Never infer its
+absence from `.claude/settings.json`, and never infer Git commit permissions.
 
-```
-cd <primary working directory> \
-  && {{RELEASE_COMMAND}}
+Run this **from the session's primary working directory**. If the session began
+in a subdirectory, use the absolute path to this checkout's `.claude/qol-mini`
+as the prefix while keeping the session directory as the working directory.
+
+```sh
+{{RELEASE_COMMAND}}
 ```
 
-It prints the token it wrote, and the name carries the directory. Read that line
-before telling the user `/compact` will go through now. The token is spent as
-it's honored, so the next compaction gets reviewed too.
+The private npm script uses the installed project runtime. It does not fetch
+packages. Do not change package-manager policies. Check for exit 0 and the printed
+token path for this directory before claiming success. If the runtime is absent,
+report that project setup is incomplete and suggest installing qol-mini
+`{{QOL_MINI_VERSION}}` in this checkout. If release fails, state that `/compact`
+is unverified. A token is consumed once.

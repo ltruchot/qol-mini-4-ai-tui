@@ -8,7 +8,7 @@ const titleOff = (data: Settings): unknown => (data["env"] as Settings | undefin
 
 export const SKILL_SCOPE = [
   "Skills are project-only. qol-mini never installs, scans, or tracks global skills.",
-  "Existing global copies stay in place and may take precedence. For project Kaizen: qol-mini skills install kaizen .",
+  "Project hooks and plugin only. For project Kaizen: qol-mini skills install kaizen .",
 ];
 
 // The OpenCode plugin loads at service start: it is named when its files moved.
@@ -17,18 +17,16 @@ export function hints(
   before: Settings,
   merged: Settings,
   settingsChanged: boolean,
-  removed: boolean,
   open: { plugin: boolean } | null,
 ): void {
   print([""]);
   if (chosen.tabs && titleOff(merged) !== titleOff(before))
     print(["Tab marker: run `qol-mini vscode`, then start a new session."]);
   if (open !== null && open.plugin)
-    print(["OpenCode: run `opencode service restart`, then start a new session."]);
+    print([
+      "OpenCode: optional terminal preferences: attention.sound=false, terminal.title=false. No user settings changed.",
+    ]);
   printOptout();
   print(["Make any repo run under both agents: `qol-mini harmonize scan <dir>` lists them."]);
-  // The file watcher reloads hooks after a delay: the handlers a session holds
-  // until then name the files just removed
-  if (removed) print(["A session already running can fail one hook before it reloads."]);
   print([settingsChanged ? "Done. Running sessions pick up hooks and the status line." : "Done."]);
 }

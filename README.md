@@ -3,7 +3,7 @@
 [![test](https://github.com/ltruchot/qol-mini-4-ai-tui/actions/workflows/test.yml/badge.svg)](https://github.com/ltruchot/qol-mini-4-ai-tui/actions/workflows/test.yml)
 
 Kit for [Claude Code](https://code.claude.com) and
-[OpenCode](https://opencode.ai): hooks and a status line for every project,
+[OpenCode](https://opencode.ai): hooks and a status line for the selected project,
 skills per project, one repo harmonized for both agents, one repo audited for
 both agents. One install wires both agents. One package, `qol-mini`.
 
@@ -32,13 +32,14 @@ you, or idle.
 
 ## Quick start
 
-### Once per machine
+### Once per checkout
 
 ```bash
 pnpm dlx qol-mini install
+pnpm dlx qol-mini skills install kaizen .
 ```
 
-### Once per project, from the repo root
+### Optional project tools, from the repo root
 
 ```bash
 pnpm dlx qol-mini vitals .
@@ -71,7 +72,16 @@ pnpm dlx qol-mini vitals . --repo-only
 
 ## Install
 
-`npx qol-mini <command>` and `npm install -g qol-mini` run the same package.
+```sh
+npx --yes qol-mini@latest install --project /path/to/project
+npx --yes qol-mini@latest skills install kaizen /path/to/project
+```
+
+| Scope | Behavior |
+|---|---|
+| Project | `install`, `uninstall`, `vscode`: Git root or current directory; `--project <dir>` selects an existing directory |
+| Package manager restrictions | run the two npm commands above from a separate directory; keep the project policies intact |
+| Migration | remove the kit's user hooks and plugin separately to avoid duplicate events; project setup leaves user files untouched |
 
 | Command | From a clone, with [Vite+](https://viteplus.dev) (`.sh`, `.ps1`) |
 |---|---|
@@ -89,11 +99,11 @@ pnpm dlx qol-mini vitals . --repo-only
 | two numbers: the orange and the red threshold | the gauge answered yes |
 | nothing | any option, or a stdin that is not a console |
 
-Then start a new Claude Code session. For OpenCode, run `opencode service restart`.
-
-Writes into `~/.claude` (or `$CLAUDE_CONFIG_DIR`) and `~/.config/opencode` (or
-`$XDG_CONFIG_HOME/opencode`). `settings.json` and `cli.json` are merged, not
-replaced, and backed up first. Your own hooks, permissions and plugins survive.
+| Target | Project files |
+|---|---|
+| Claude Code | `.claude/settings.local.json` merged and backed up; `.claude/qol-mini/` for the runtime |
+| OpenCode | `.opencode/plugins/qol-mini/`; `cli.json` stays untouched |
+| Optional OpenCode terminal preferences | `attention.sound: false` to avoid duplicate audio; `terminal.title: false` for tab markers. [Terminal settings](https://opencode.ai/docs/cli/config) have no project file |
 
 ### Options
 
@@ -111,9 +121,8 @@ Each option changes one thing and keeps the rest as installed.
 
 ### Editor
 
-`qol-mini vscode` sets `terminal.integrated.tabs.title` in every user
-`settings.json` found for VS Code, VS Code Insiders, VSCodium and Cursor, for the
-tab marker only.
+`qol-mini vscode` sets `terminal.integrated.tabs.title` in the workspace's
+`.vscode/settings.json` for VS Code and Cursor.
 
 | | |
 |---|---|
@@ -125,6 +134,7 @@ tab marker only.
 
 ```bash
 pnpm dlx qol-mini@latest install --replace
+pnpm dlx qol-mini@latest skills update .
 ```
 
 Keeps your options. Without `--replace`, an edited file makes the installer stop
@@ -139,7 +149,9 @@ A project that runs its own setup is left alone with
 pnpm dlx qol-mini uninstall
 ```
 
-Removes what was installed, nothing else.
+| `uninstall` | removes project hooks and plugin; skills and cache stay in the checkout |
+|---|---|
+| `skills remove kaizen .` | removes the managed skill and its unchanged project command |
 
 ### Clone or npm
 
@@ -149,7 +161,7 @@ Removes what was installed, nothing else.
 | Install | `git clone`, then `./install.sh` | `pnpm dlx qol-mini install` |
 | Skills in a project | `./install-skills.sh qa-pr <project>` | `pnpm dlx qol-mini skills install qa-pr <project>` |
 | Update | `git pull && ./install.sh --replace` | `pnpm dlx qol-mini@latest install --replace` |
-| Left on the machine | the clone | nothing: `dlx` runs from a temporary cache, the hooks are copied into `~/.claude` |
+| Runtime | selected checkout | selected checkout; no clone required |
 
 ### Troubleshooting
 
@@ -207,7 +219,7 @@ qol-mini harmonize scan ~/workspace          # list repos, write nothing
 | `--extract 2-4,7` | move selected `##` sections by position to `AGENTS.reference.md`, keep the headings and links in `AGENTS.md` |
 | `--reflow` | split long top-level rule bullets at sentence boundaries |
 | `--only rules,perm,mcp,commands,agents,skills,lsp` | select slices; default: all |
-| `--only lsp` | [Project and user LSP inventory](docs/lsp.md), included in `harmonize` and `harmonize check` |
+| `--only lsp` | [Project LSP inventory](docs/lsp.md), included in `harmonize` and `harmonize check`; add `--user-lsp` for optional read-only user declarations |
 | `--only lsp --languages rust,typescript --probe` | test the two language servers used by this repository |
 | `--only lsp --probe` | check diagnostics directly from servers on `PATH`; agent usage remains unverified |
 | `check` | compare the lock and dry run; report pending conversions, invalid YAML and Git portability warnings |
@@ -221,7 +233,7 @@ qol-mini harmonize scan ~/workspace          # list repos, write nothing
 | Re-run | idempotent: a repo in sync writes nothing |
 | The lock | a `harmonize` section in `.claude/qol-mini.lock.json`, commit it |
 | `undo` | replays every run backwards; a file edited since is left in place unless `--replace`; `--dry-run` lists the steps |
-| Backups | `~/.cache/qol-mini/harmony/<repo>/` |
+| Backups | `.claude/.qol-mini-cache/harmony/` |
 | Output | `--json`, `--dry-run`, `-y`, `--cwd` |
 
 Details: [docs/harmonize.md](docs/harmonize.md).
@@ -250,7 +262,7 @@ qol-mini vitals /path/to/my-project --fix        # run them, audit again
 | Exit status | 0 no repository probe failed · 1 one failed · 2 the repository cannot be read; with several gates, the highest |
 | Output | one line per probe, `[pass\|warn\|fail\|n/a] ID evidence: message`, a `fix:` line under a `warn` or a `fail`, a `run:` line when a `qol-mini` command applies the fix, a summary per gate |
 | `--fix` | runs each `run:` command once (`harmonize`, `skills install`), then audits again; exit status of that audit, 1 at least when a command refused |
-| Scopes | skills: project only; rules: `--repo-only` skips advisory checks outside the repository |
+| Scopes | project only; `--repo-only` is accepted for compatibility |
 | Gate or path | a first word naming a gate picks it: `skills` is the gate, `./skills` the directory |
 | Review | `qol-mini skills install agents-md-review skills-review /path/to/my-project`; at most five `ADD`, `CUT`, `MOVE`, `REWORD` edits, advisory, applied on a yes |
 | Runtime | Rust probes built for `wasm32-wasip1`, run by the CLI: no binary per platform, no dependency |
@@ -271,7 +283,7 @@ Thresholds: `--warn`, `--alert`, or `CC_CONTEXT_WARN` / `CC_CONTEXT_ALERT` in th
 | Terminal | Sound source |
 |---|---|
 | Orca | Orca → Settings → Notifications; both agents skip kit playback |
-| VS Code, Cursor and other terminals | `~/.claude/sounds/needs-you.wav` for input, `done.wav` for completion or manual `/compact` |
+| VS Code, Cursor and other terminals | `.claude/qol-mini/sounds/needs-you.wav` for input, `done.wav` for completion or manual `/compact` |
 | OpenCode | one completion per visible parent session and user message after 800 ms of quiet; skip running children |
 | Claude Code | a final question triggers `needs-you`; background tasks and scheduled work suppress completion |
 | Linux | `paplay`, `pw-play`, `aplay`, `ffplay`, `mpv` or `play` |
@@ -331,8 +343,9 @@ qol-mini skills install kaizen .  # enable review in this project
 With project Kaizen enabled, the agent is told to read `TODO.md` after compaction when it exists: a
 `SessionStart` hook in Claude Code, a reminder from the plugin in OpenCode.
 
-Automatic compaction is never blocked. Skip a review: `npx qol-mini kaizen release`, from the
-project directory. In OpenCode the
+Automatic compaction is never blocked. After review, `npm --prefix .claude/qol-mini run release`
+uses the local runtime offline. Start in the session directory; for a subdirectory,
+use the absolute path to the checkout's `.claude/qol-mini` as the prefix. In OpenCode the
 built-in `/compact` entry is beyond a plugin: it compacts ungated, and the
 plugin's own entry is the one that holds back.
 
@@ -459,27 +472,25 @@ asks the same file the same questions: one opt-out covers both agents.
 ## Files
 
 ```
-~/.claude/
+<project>/.claude/qol-mini/
 ├── statusline-context.mjs
 ├── hooks/tab-state.mjs
 ├── hooks/precompact-kaizen.mjs
 ├── sounds/{play.mjs,needs-you.wav,done.wav,silent.wav}
 ├── state/                      kaizen tokens, one per project directory
-└── settings.json               statusLine + hooks, merged
+└── package.json                private npm release script
 
-~/.config/opencode/
-├── plugins/qol-mini/           index.js (service), tui.js (TUI), shared.js, project.js, audio.js, players.js
-└── cli.json                    attention sounds + terminal.title, merged
+<project>/.opencode/plugins/qol-mini/  service and TUI plugin
 
 <project>/.agents/skills/<name>/  shared skill files
 <project>/.opencode/commands/kaizen.md  project /kaizen command
 <project>/.claude/
+├── settings.local.json         statusLine + hooks, merged
 ├── skills/<name>               relative link to ../../.agents/skills/<name>
 ├── qol-mini.lock.json          what was installed, with hashes and answers
 └── qol-mini.local.json         secret answers, mode 0600
 
-~/.cache/qol-mini/              templates for merges, one backup per skill
-~/.cache/qol-mini/harmony/      harmonize backups, one slot per replaced file
+<project>/.claude/.qol-mini-cache/  templates, skill backups, catalog and harmonize backups
 ```
 
 ## Develop
@@ -514,7 +525,7 @@ Release: [docs/release.md](docs/release.md).
 | WSL2 | `qol-mini vitals` against the native binaries: same output and exit status on six trees, both gates, both scopes |
 | WSL2, VS Code, a live session | the tab marker, the sounds, `/compact` held back then released by `/kaizen` |
 | WSL2, the OpenCode service and TUI, live sessions | plugin loading, tab markers, compaction token, modal and toast |
-| Linux, OpenCode 2.6.7, isolated service | project `/kaizen` listed once by `/api/command`; review execution unverified |
+| Linux, OpenCode 2.6.7, isolated service | local plugin and `/kaizen` visible in TUI; npm release script tested offline with pnpm `devEngines` and release-age policy |
 | WSL2, Node 24 | `harmonize --dry-run` on four real repos (this kit and three legacy-layout repos, one of them a monorepo) and `harmonize scan` over a 24-repo workspace |
 | WSL2, OpenCode 2.1.2, isolated `HOME` and `XDG_*` | a harmonized Claude Code repo loads in OpenCode: the `permissions` and `mcp.servers` in `debug config`, the agent and its allowlist in `debug agents`, the command in `GET /api/command` |
 | CI: Windows | the `vitals` tests: both gates, the `agents-md` output equal to the native one |

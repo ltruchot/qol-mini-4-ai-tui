@@ -9,17 +9,15 @@ const JSONC = '// mine\n{\n  "editor.fontSize": 14, // big\n}\n';
 
 test("dry run writes nothing, a patch leaves a backup, revert undoes it", async () => {
   const dir = await tmpDir();
-  const file = join(dir, "User", "settings.json");
-  await mkdir(join(dir, "User"));
+  const file = join(dir, ".vscode", "settings.json");
+  await mkdir(join(dir, ".vscode"));
   await writeFile(file, JSONC);
   const run = (args: string[]): Promise<{ out: string }> =>
-    capture({}, () =>
-      Promise.resolve(runVscode(args, [file, join(dir, "absent", "settings.json")])),
-    );
+    capture({}, () => Promise.resolve(runVscode(args, dir)));
   expect((await run(["--dry-run"])).out).toContain("would patch");
   expect(await readFile(file, "utf8")).toBe(JSONC);
   expect((await run([])).out).toContain("patched");
-  expect((await readdir(join(dir, "User"))).some((name) => name.includes(".bak-"))).toBe(true);
+  expect((await readdir(join(dir, ".vscode"))).some((name) => name.includes(".bak-"))).toBe(true);
   expect((await run([])).out).toContain("already set");
   expect((await run(["--revert"])).out).toContain("reverted");
   expect(await readFile(file, "utf8")).toBe(JSONC);

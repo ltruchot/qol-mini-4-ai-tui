@@ -26,8 +26,9 @@ export function digests(files: FileMap): Record<string, string> {
   return Object.fromEntries([...files].map(([path, file]) => [path, sha256([file.bytes])]));
 }
 
-export async function verified(pin: Pin): Promise<FileMap> {
-  const files = (await getTemplate(pin.tree)) ?? (await documents(pin, Object.keys(pin.files)));
+export async function verified(root: string, pin: Pin): Promise<FileMap> {
+  const files =
+    (await getTemplate(root, pin.tree)) ?? (await documents(pin, Object.keys(pin.files)));
   const hashes = digests(files);
   if (
     hashTree(files).tree !== pin.tree ||

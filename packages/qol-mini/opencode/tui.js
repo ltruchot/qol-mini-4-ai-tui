@@ -24,7 +24,7 @@ export default Plugin.define({
     const paint = (sessionID, state) => {
       if (sessionID !== active()) return;
       const dir = dirOf(sessionID);
-      if (!configured().tabs || optedOut(dir, "tab")) return;
+      if (!configured(dir).tabs || optedOut(dir, "tab")) return;
       writeMarker(state, dir);
     };
     const still = (sessionID) =>
@@ -74,7 +74,7 @@ export default Plugin.define({
             const sessionID = active();
             if (sessionID === undefined) return;
             const dir = dirOf(sessionID);
-            if (configured().kaizen && !optedOut(dir, "kaizen") && projectKaizen(dir) && !compactionPasses(dir)) {
+            if (configured(dir).kaizen && !optedOut(dir, "kaizen") && projectKaizen(dir) && !compactionPasses(dir)) {
               // The refusal speaks twice: a live session showed the toast alone
               // is easy to miss, so a modal carries the same words.
               ui.toast.show({

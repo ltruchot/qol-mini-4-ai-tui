@@ -35,7 +35,7 @@ export async function runVitals(args: string[], opts: Opts): Promise<number> {
   if (opts.json === true && opts.fix === true) fail("--json and --fix do not combine");
   const { gates, repo } = parse(args);
   requireProject(repo);
-  const flags = opts.repoOnly === true ? ["--repo-only"] : [];
+  const flags = ["--repo-only"];
   const target = { gates, flags, view: guestView(repo, homedir()) };
   if (opts.fix !== true && opts.json !== true) return text(target);
   const { worst, reports } = await captureAll(target);

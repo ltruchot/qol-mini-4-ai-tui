@@ -17,7 +17,7 @@ export async function installFiles(
 ): Promise<void> {
   const { skill } = found;
   const secret = splitAnswers(skill.manifest, answers).secret;
-  await putTemplate(skill.templateHash, skill.files);
+  await putTemplate(ctx.p.root, skill.templateHash, skill.files);
   writeSkill(ctx, skill.name, entryFor(found, rendered, answers), secret, {
     files: files(rendered),
     disk: disk === null ? null : files(disk),

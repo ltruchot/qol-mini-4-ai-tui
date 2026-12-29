@@ -1,4 +1,4 @@
-import { readdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { kit, settings } from "../helpers/kit.ts";
@@ -17,11 +17,12 @@ test("bad options are refused before anything is written", async () => {
     expect(run.out).toContain(message);
   }
   expect(await readdir(target)).toStrictEqual([]);
-  await writeFile(join(target, "settings.json"), "{ not json");
+  await mkdir(join(target, ".claude"));
+  await writeFile(join(target, ".claude/settings.local.json"), "{ not json");
   const broken = await kit(target, ["install", "--defaults"]);
   expect(broken.code).toBe(1);
   expect(broken.out).toContain("is not valid JSON");
-  expect(await readdir(target)).toStrictEqual(["settings.json"]);
+  expect(await readdir(target)).toStrictEqual([".claude"]);
   await cleanup(target);
 });
 
@@ -35,7 +36,7 @@ test("thresholds go on the command line, defaults stay off it", async () => {
   expect((await readdir(target)).some((name) => name === "sounds")).toBe(false);
   await kit(target, ["install", "--defaults"]);
   expect((await settings(target)).statusLine?.command).toMatch(/statusline-context\.mjs"$/);
-  expect(await readdir(join(target, "sounds"))).toStrictEqual([
+  expect(await readdir(join(target, ".claude/qol-mini/sounds"))).toStrictEqual([
     "done.wav",
     "needs-you.wav",
     "play.mjs",

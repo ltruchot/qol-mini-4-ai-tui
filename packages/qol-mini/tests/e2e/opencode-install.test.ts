@@ -1,7 +1,8 @@
+import { existsSync } from "node:fs";
 import { appendFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
-import { kit, openDir, readJson } from "../helpers/kit.ts";
+import { kit, openDir } from "../helpers/kit.ts";
 import { cleanup, tmpDir } from "../helpers/tmp.ts";
 
 test("the opencode target: created, idempotent, refused when edited, --replace rewrites", async () => {
@@ -11,10 +12,7 @@ test("the opencode target: created, idempotent, refused when edited, --replace r
   expect(first.out).toContain(`Installing into ${dir}`);
   expect(first.out).toContain("created       plugins/qol-mini/index.js");
   expect(first.out).not.toContain("commands/kaizen.md");
-  expect(first.out).toContain("updated       cli.json");
-  expect(first.out).toContain("opencode service restart");
-  const cli = await readJson(dir, "cli.json");
-  expect(cli["terminal"]).toStrictEqual({ title: false });
+  expect(existsSync(join(dir, "cli.json"))).toBe(false);
   expect(await readdir(join(dir, "plugins/qol-mini"))).toHaveLength(7);
 
   const again = await kit(target, ["install", "--tab-state"]);
@@ -27,6 +25,6 @@ test("the opencode target: created, idempotent, refused when edited, --replace r
 
   const replaced = await kit(target, ["install", "--replace"]);
   expect(replaced.out).toContain("replaced      plugins/qol-mini/tui.js");
-  expect((await readJson(dir, "cli.json"))["terminal"]).toStrictEqual({ title: false });
+  expect(existsSync(join(dir, "cli.json"))).toBe(false);
   await cleanup(target);
 });

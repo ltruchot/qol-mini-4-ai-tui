@@ -12,9 +12,9 @@ export const BLOCKED =
 export function compactionPasses(data: Payload, cwd: string): boolean {
   if (text(data, "trigger") === "auto") return true;
   try {
-    mkdirSync(stateDir(), { recursive: true });
+    mkdirSync(stateDir(cwd), { recursive: true });
     try {
-      sweepStale(Date.now());
+      sweepStale(Date.now(), cwd);
     } catch {
       // A failed sweep leaves old tokens; it never opens the gate
     }

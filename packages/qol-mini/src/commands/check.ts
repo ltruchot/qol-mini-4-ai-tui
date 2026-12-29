@@ -20,7 +20,7 @@ const paint = (s: Status): string =>
 export async function runCheck(project: string | undefined, opts: Opts): Promise<number> {
   cmdIntro("check");
   const ctx = await loadContext(opts, project);
-  const bank = await loadBank();
+  const bank = await loadBank(ctx.p.root);
   const all: Status[] = [];
   const lines: string[] = [];
   const drifted: string[] = [];

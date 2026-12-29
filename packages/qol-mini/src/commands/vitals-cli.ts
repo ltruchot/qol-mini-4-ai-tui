@@ -12,7 +12,7 @@ export function vitals(argv: string[]): Promise<number> {
   const cli = cac(`qol-mini ${VITALS}`);
   cli
     .command("[...args]", `Audit a repository for coding agents: [${GATES.join("|")}] [path]`)
-    .option("--repo-only", "Skip the user scope: parent directories and the home directory")
+    .option("--repo-only", "Project scope (default)")
     .option("--json", "Print the reports as a JSON array, one object per gate")
     .option("--fix", "Run the qol-mini commands the findings name, then audit again")
     .option("--dry-run", "With --fix: name the commands, run none")

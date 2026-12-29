@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { statSync } from "node:fs";
 import { join } from "node:path";
-import { configDir } from "../../io/config-dir.ts";
+
 import type { Payload } from "./payload.ts";
 import { playerFor } from "../../../opencode/players.js";
 import { endsOnQuestion, pausedOnBackground } from "./turn.ts";
@@ -10,7 +10,7 @@ import { endsOnQuestion, pausedOnBackground } from "./turn.ts";
 const EXTENSIONS = ["wav", "ogg", "flac", "mp3", "m4a", "aiff", "aif"];
 
 export function findSound(name: string): string | undefined {
-  return EXTENSIONS.map((ext) => join(configDir(), "sounds", `${name}.${ext}`)).find(
+  return EXTENSIONS.map((ext) => join(import.meta.dirname, `${name}.${ext}`)).find(
     (file) => statSync(file, { throwIfNoEntry: false })?.isFile() === true,
   );
 }

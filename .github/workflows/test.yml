@@ -94,8 +94,9 @@ jobs:
       - run: vp run wasm
       - run: vp run native
       - run: vp run -r build
-      - run: node packages/qol-mini/dist/cli.js install --tab-state --warn 120000
-      - run: node packages/qol-mini/dist/cli.js install --replace # keeps what is installed
+      - run: mkdir project
+      - run: node packages/qol-mini/dist/cli.js install --project ./project --tab-state --warn 120000
+      - run: node packages/qol-mini/dist/cli.js install --project ./project --replace # keeps what is installed
       - run: node scripts/cycle.ts
       - run: node packages/qol-mini/dist/cli.js skills install npm-vulnerability-check ./project
       - run: node packages/qol-mini/dist/cli.js skills check ./project
@@ -104,5 +105,5 @@ jobs:
       - run: node packages/qol-mini/dist/cli.js vitals skills ./project
       # The captured path: the report read back from the gate's stdout
       - run: node packages/qol-mini/dist/cli.js vitals skills ./project --repo-only --json
-      - run: node packages/qol-mini/dist/cli.js uninstall
+      - run: node packages/qol-mini/dist/cli.js uninstall --project ./project
       - run: node scripts/cycle.ts --uninstalled

@@ -1,4 +1,4 @@
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -19,6 +19,8 @@ function optoutText(cwd: string, home: string): string | null {
     try {
       return readFileSync(join(dir, OPTOUT_FILE), "utf8");
     } catch {
+      if (existsSync(join(dir, ".git")) || existsSync(join(dir, ".claude/qol-mini/package.json")))
+        return null;
       dir = parent;
     }
   }

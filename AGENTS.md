@@ -5,10 +5,11 @@
 
 A minimal kit for Claude Code and OpenCode, in one npm package, `qol-mini`,
 developed at `ltruchot/qol-mini-4-ai-tui`, for Linux, macOS, WSL and Windows, in VS Code
-and Cursor. Two scopes:
+and Cursor. One project per install (ADR 0016):
 
-- global: hooks, status line, sounds and the optional compaction gate in the Claude Code
-  config dir; the OpenCode plugin and `cli.json` merge in the OpenCode config dir.
+- Hooks, status line, sounds and the compaction gate in `.claude/qol-mini/`,
+  merged into `.claude/settings.local.json`; plugin in `.opencode/plugins/qol-mini/`.
+  Never write user settings. OpenCode terminal preferences are optional.
 - project: skills in `.agents/skills/` with links in `.claude/skills/`; `harmonize` and
   `vitals`, on one repo.
 
@@ -62,7 +63,7 @@ Sources are under `packages/qol-mini/src/`.
 
 | Command | Does |
 |---|---|
-| `qol-mini install` | global scope: copies the hook bundles, merges `settings.json`, delivers the OpenCode target (`kit/install.ts`, `opencode/`) |
+| `qol-mini install` | project scope: copy hooks, merge local settings and deliver the project plugin |
 | `qol-mini uninstall` | removes what `install` added, from both targets (`kit/uninstall.ts`) |
 | `qol-mini vscode` | sets the editor (`kit/vscode.ts`) |
 | `qol-mini skills install\|update\|list\|check\|remove` | project only; `update --fleet` takes explicit project paths |
@@ -107,6 +108,10 @@ points to the file to read.
   remove global skills. State this at install time, including on updates.
 - Project Kaizen includes `.opencode/commands/kaizen.md`. Journal the command
   with the skill; remove only a recorded, unchanged copy.
+- When asked to add or update a skill in a project, refresh all qol-mini-managed
+  skills there and their CLI pins. Preview first, preserve local edits, and check
+  pins even when templates match. Run `skills check --frozen`, `skills outdated`
+  and `harmonize check`. Leave unmanaged skills and external installers alone.
 - One bank: `packages/qol-mini/skills/`, shipped in the package. `QOL_MINI_BANK`
   points the CLI at another directory; the tests use it.
 - Third-party documents belong in `catalog.json`, never in the native bank.
@@ -118,7 +123,7 @@ points to the file to read.
   (`commands/builtins.ts`). `skills check --frozen` reads the pin from the lock: a kit
   upgrade alone changes no installed copy.
 - A skill copy in a project names no machine path: its `RELEASE_COMMAND` is
-  `npx qol-mini@<pin> kaizen release` (ADR 0011).
+  `npm --prefix .claude/qol-mini run release` (ADR 0016).
 - The lock, `.claude/qol-mini.lock.json`, is the managed set: `skills` leaves unmanaged
   directories alone without `--replace`. `harmonize` shares them without taking ownership.
 - `install` on a managed skill is an update. Native skills merge the installed
@@ -126,7 +131,7 @@ points to the file to read.
   as a unit. `--replace` takes the approved side.
 - An argument holding a path separator, or `.`, is the project; every other
   argument must be a kebab-case skill name.
-- Project skills: `.agents/skills/`, `.claude` (secrets), `~/.cache/qol-mini` (ADR 0013).
+- Project skills: `.agents/skills/`, `.claude` (secrets), `.claude/.qol-mini-cache/` (ADR 0016).
 - A managed skill is a vendor file for the project's formatters and linters: one that
   rewrites it turns it into `drift` and makes its update conflict.
 - `install` names the paths to ignore after it adds a skill, `check` when it finds
@@ -196,10 +201,9 @@ vp run -r build && vp run packcheck
 - Bundle runtime dependencies. Packcheck requires both `.wasm` gates and native jobs.
   Pin dev dependencies exactly in the `pnpm-workspace.yaml` catalog.
 
-A change is delivered when it is installed: `~/.claude` and
-`~/.config/opencode` hold a copy, and editing the repo changes nothing on
-screen. `CLAUDE_CONFIG_DIR` and `XDG_CONFIG_HOME` point any command at
-throwaway directories.
+A change is delivered when installed from npm in the selected checkout, including
+this repository. Use `--project <dir>` for isolated install tests. Run the
+published CLI through npm or pnpm. Never require a source clone for end users.
 
 ## Release
 

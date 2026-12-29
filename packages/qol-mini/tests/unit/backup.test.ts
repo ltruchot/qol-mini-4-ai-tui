@@ -5,7 +5,7 @@ import { backupPath, hasBackup, restoreBackup, snapshot } from "../../src/io/bac
 import { paths } from "../../src/io/paths.ts";
 import { cleanup, tmpDir } from "../helpers/tmp.ts";
 
-test("snapshot and restore round trip, outside the project", async () => {
+test("snapshot and restore round trip, inside the project", async () => {
   const root = await tmpDir("qol-mini-backup-");
   const cache = await tmpDir("qol-mini-cache-");
   vi.stubEnv("XDG_CACHE_HOME", cache);
@@ -15,7 +15,7 @@ test("snapshot and restore round trip, outside the project", async () => {
   expect(await hasBackup(p, "hello")).toBe(false);
   snapshot(p, "ghost");
   snapshot(p, "hello");
-  expect(backupPath(p, "hello").startsWith(cache)).toBe(true);
+  expect(backupPath(p, "hello").startsWith(root)).toBe(true);
   await writeFile(join(p.skills, "hello/SKILL.md"), "v2");
   restoreBackup(p, "hello");
   expect(await readFile(join(p.skills, "hello/SKILL.md"), "utf8")).toBe("v1");

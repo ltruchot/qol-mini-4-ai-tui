@@ -1,3 +1,4 @@
+import { VERSION } from "../version.ts";
 import { fail, info } from "../io/ui.ts";
 import { collectAnswers } from "./add-prompts.ts";
 import { knownAnswers } from "./answers-known.ts";
@@ -22,14 +23,18 @@ export async function updateName(ctx: Ctx, bank: Bank, name: string): Promise<vo
   const found = findSkill(bank, name);
   if (found === undefined) fail(`${name}: no longer shipped, remove it or keep as is`);
   const command = planCommand(ctx, name);
+  const version = entry.answers["QOL_MINI_VERSION"];
   const same = found.skill.templateHash === entry.templateHash;
-  if (same && !ctx.replace && !command) {
+  const refresh = version !== undefined && version !== VERSION;
+  if (same && !ctx.replace && !command && !refresh) {
     info(`${name}: up to date`);
     return;
   }
-  const base = same ? found.skill : await baseSkill(found, entry);
+  const base = same ? found.skill : await baseSkill(ctx.p.root, found, entry);
   const known = knownAnswers(ctx, name, entry);
   const answers =
-    same && !ctx.replace ? known : await collectAnswers(found.skill.manifest, known, ctx.yes);
+    same && !ctx.replace && !refresh
+      ? known
+      : await collectAnswers(found.skill.manifest, known, ctx.yes);
   await applyUpdate(ctx, { found, entry, base, answers }, command);
 }

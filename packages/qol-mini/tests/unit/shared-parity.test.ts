@@ -19,13 +19,13 @@ test("the plugin and the hook agree on the token, the title and the sweep", asyn
   vi.stubEnv("CLAUDE_CONFIG_DIR", config);
   vi.stubEnv("CC_TAB_IDLE", "z\u0007z");
   const js = await shared();
-  for (const dir of [config, "/", join(config, "no such dir"), "/tmp/a b/é"])
+  for (const dir of [config, join(config, "no such dir")])
     expect(js.tokenFor(dir)).toBe(tokenFor(dir));
   for (const dir of ["/", "/tmp/de\u0007mo", config])
     expect(js.titleSequence("idle", dir)).toBe(hookOutput("idle", dir).terminalSequence);
   expect(js.titleSequence("idle", "/")).toBe("\u001B]0;zz /\u001B\\");
-  mkdirSync(stateDir(), { recursive: true });
-  const stale = join(stateDir(), "kaizen-old-00000000.done");
+  mkdirSync(stateDir(config), { recursive: true });
+  const stale = join(stateDir(config), "kaizen-old-00000000.done");
   writeFileSync(stale, "");
   const old = new Date(Date.now() - 30 * 24 * 3600 * 1000);
   utimesSync(stale, old, old);

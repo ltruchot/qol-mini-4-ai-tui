@@ -6,13 +6,13 @@ import { fixture } from "../helpers/catalog.ts";
 import { serve, stub } from "../helpers/catalog-fetch.ts";
 import { cleanup } from "../helpers/tmp.ts";
 
-test("fleet previews do not write, and each approved revision downloads once", async () => {
+test("fleet previews do not write, and each project caches its own revision", async () => {
   const { dir, run, approve, initial, next } = await fixture();
   const projects = [join(dir, "one"), join(dir, "two")];
   const fetcher = vi.fn<ReturnType<typeof serve>>(serve(initial.files));
   stub(fetcher);
   for (const path of projects) expect((await run("install", "style", path)).code).toBe(0);
-  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(fetcher).toHaveBeenCalledTimes(4);
   await approve(next.pin);
   const update = ["update", "--fleet", ...projects];
   fetcher.mockImplementation(serve(next.files));
@@ -20,7 +20,7 @@ test("fleet previews do not write, and each approved revision downloads once", a
   expect((await run("outdated", ...projects)).code).toBe(1);
   fetcher.mockClear();
   expect((await run(...update)).code).toBe(0);
-  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(fetcher).toHaveBeenCalledTimes(4);
   expect((await run("outdated", ...projects)).code).toBe(0);
   for (const path of projects) {
     const file = join(path, ".claude/skills/style/SKILL.md");

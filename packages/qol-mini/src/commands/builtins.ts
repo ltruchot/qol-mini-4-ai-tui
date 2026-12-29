@@ -11,7 +11,10 @@ const PIN = "QOL_MINI_VERSION";
 // copy in a project is committed: its release runs the CLI at the pin.
 export function builtinAnswers(manifest: Manifest, recorded: Answers = {}): Answers {
   const pin = recorded[PIN] ?? VERSION;
-  const values: Answers = { [PIN]: pin, RELEASE_COMMAND: `npx qol-mini@${pin} kaizen release` };
+  const values: Answers = {
+    [PIN]: pin,
+    RELEASE_COMMAND: "npm --prefix .claude/qol-mini run release",
+  };
   const declared = manifest.placeholders.filter((p) => Object.hasOwn(values, p.name));
   return Object.fromEntries(declared.map((p) => [p.name, values[p.name] ?? ""]));
 }

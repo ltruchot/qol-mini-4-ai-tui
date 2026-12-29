@@ -10,7 +10,6 @@ export const PLUGIN_FILES = [
   `${PLUGIN_DIR}/players.js`,
   `${PLUGIN_DIR}/project.js`,
 ];
-export const KAIZEN_COMMAND = "commands/kaizen.md";
 
 // Emptied dirs go; one holding something of the user's stays
-export const DIRS = [PLUGIN_DIR, "plugins", "commands"];
+export const DIRS = [PLUGIN_DIR, "plugins"];

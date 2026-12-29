@@ -20,23 +20,18 @@ import { basename, dirname, join, normalize, resolve } from "node:path";
 
 export const OPTOUT_FILE = join(".claude", "qol-mini-off");
 
-// CLAUDE_CONFIG_DIR when set, else ~/.claude: where the installer wired the
-// features, and where the kaizen tokens live.
-export function claudeDir() {
-  const set = process.env.CLAUDE_CONFIG_DIR ?? "";
-  return set === "" ? join(homedir(), ".claude") : set;
-}
+import { runtimeDir } from "./project.js";
 
 // The feature set as the installer wired it in settings.json: one source of
 // truth for both agents. With nothing of ours there, everything is off.
-export function configured() {
+export function configured(cwd) {
   try {
-    const data = JSON.parse(readFileSync(join(claudeDir(), "settings.json"), "utf8"));
+    const data = JSON.parse(readFileSync(join(runtimeDir(cwd), "..", "settings.local.json"), "utf8"));
     const ours = JSON.stringify(data.hooks ?? {}).replaceAll("\\\\", "/");
     return {
-      tabs: ours.includes("hooks/tab-state."),
-      sounds: ours.includes("sounds/play."),
-      kaizen: ours.includes("hooks/precompact-kaizen."),
+      tabs: ours.includes("/.claude/qol-mini/hooks/tab-state."),
+      sounds: ours.includes("/.claude/qol-mini/sounds/play."),
+      kaizen: ours.includes("/.claude/qol-mini/hooks/precompact-kaizen."),
     };
   } catch {
     return { tabs: false, kaizen: false, sounds: false };
@@ -54,6 +49,7 @@ function optoutText(dir, home) {
     try {
       return readFileSync(join(at, OPTOUT_FILE), "utf8");
     } catch {
+      if (existsSync(join(at,".git")) || existsSync(join(at,".claude/qol-mini/package.json"))) return null;
       at = parent;
     }
   }
@@ -83,7 +79,7 @@ export function tokenFor(cwd) {
   }
   const slug = basename(path).replaceAll(/[^A-Za-z0-9._-]/g, "-");
   const digest = createHash("sha1").update(path).digest("hex").slice(0, 8);
-  return join(claudeDir(), "state", `kaizen-${slug === "" ? "root" : slug}-${digest}.done`);
+  return join(runtimeDir(cwd), "state", `kaizen-${slug === "" ? "root" : slug}-${digest}.done`);
 }
 
 const STALE_MS = 7 * 24 * 3600 * 1000;
@@ -91,8 +87,8 @@ const STALE_MS = 7 * 24 * 3600 * 1000;
 const TOKENS = /^(kaizen-.*\.done|friction-.*\.(done|guard))$/;
 
 // Drop tokens left behind by sessions that ended mid-review
-export function sweepStale(now) {
-  const dir = join(claudeDir(), "state");
+export function sweepStale(now,cwd) {
+  const dir = join(runtimeDir(cwd), "state");
   for (const name of readdirSync(dir).filter((n) => TOKENS.test(n))) {
     const file = join(dir, name);
     if (now - statSync(file).mtimeMs > STALE_MS) unlinkSync(file);
@@ -104,9 +100,9 @@ export function sweepStale(now) {
 // that cannot be managed must not make /compact unusable.
 export function compactionPasses(cwd) {
   try {
-    mkdirSync(join(claudeDir(), "state"), { recursive: true });
+    mkdirSync(join(runtimeDir(cwd), "state"), { recursive: true });
     try {
-      sweepStale(Date.now());
+      sweepStale(Date.now(),cwd);
     } catch {
       // A failed sweep leaves old tokens; it never opens the gate
     }
@@ -123,9 +119,9 @@ export function compactionPasses(cwd) {
 // same compaction event. The first copy to create the event's marker sends
 // the one reminder; the others stay silent. A state directory that cannot
 // be managed fails open: a duplicate reminder beats silence.
-export function oncePerEvent(eventID) {
+export function oncePerEvent(eventID,cwd) {
   try {
-    const dir = join(claudeDir(), "state");
+    const dir = join(runtimeDir(cwd), "state");
     mkdirSync(dir, { recursive: true });
     const now = Date.now();
     for (const name of readdirSync(dir)) {

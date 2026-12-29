@@ -17,9 +17,9 @@ export async function runUpdate(
   if (fleet && (args.length === 0 || args.some((a) => splitArgs([a]).project === undefined)))
     fail("--fleet needs explicit project paths");
   const { names, project } = splitArgs(fleet ? [] : args);
-  const bank = await loadBank();
   for (const target of fleet ? args : [project]) {
     const ctx = await loadContext(opts, target);
+    const bank = await loadBank(ctx.p.root);
     if (fleet) info(ctx.p.root);
     for (const name of names.length > 0 ? names : managedNames(ctx.lock)) {
       await updateName(ctx, bank, name);

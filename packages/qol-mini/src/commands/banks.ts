@@ -13,10 +13,10 @@ export type Bank = { resolved: Resolved; skills: Skill[]; pins: Map<string, Pin>
 export type Found = { bank: Bank; skill: Skill; pin?: Pin };
 
 // Only metadata for third-party skills: listing and checking stay offline.
-export async function loadBank(): Promise<Bank> {
+export async function loadBank(root: string): Promise<Bank> {
   const resolved = await fetchLocal(bankDir());
   const skills = await readBank(resolved.dir);
-  const pins = new Map((await catalog()).skills.map((pin) => [pin.name, pin]));
+  const pins = new Map((await catalog(root)).skills.map((pin) => [pin.name, pin]));
   for (const skill of skills)
     if (pins.has(skill.name)) throw new KitError(`catalog shadows native skill: ${skill.name}`);
   return { resolved, skills, pins };

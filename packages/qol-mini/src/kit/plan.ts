@@ -1,12 +1,11 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { type Diff, diff } from "./diff.ts";
-import { SOUNDS, SUPERSEDED } from "./files.ts";
+import { SOUNDS } from "./files.ts";
 import type { Chosen } from "./options.ts";
 
 export type Plan = Diff & {
   sounds: string[];
-  stale: string[];
   settings: boolean;
 };
 
@@ -21,10 +20,9 @@ export function plan(
   return {
     ...d,
     sounds: chosen.sounds ? SOUNDS.filter((n) => !existsSync(join(target, "sounds", n))) : [],
-    stale: SUPERSEDED.filter((r) => existsSync(join(target, r))),
     settings: changed,
   };
 }
 
 export const idle = (p: Plan): boolean =>
-  [p.create, p.clash, p.sounds, p.stale].every((l) => l.length === 0) && !p.settings;
+  [p.create, p.clash, p.sounds].every((l) => l.length === 0) && !p.settings;

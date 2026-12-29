@@ -1,47 +1,28 @@
-import { copyFile, mkdir, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
-import { FIXTURES } from "../helpers/cli.ts";
 import { kit, settings } from "../helpers/kit.ts";
 import { cleanup, tmpDir } from "../helpers/tmp.ts";
 
-const mine = { type: "command", command: "echo", args: ["mine"] };
-// A Python release on Windows: backslash paths, a handler on SessionEnd
-const PAST = join(FIXTURES, "past-settings.json");
-
-test("a past release is purged, the user's settings and options survive", async () => {
+test("keep project hooks, permissions, status line and shared settings", async () => {
   const target = await tmpDir();
-  for (const dir of ["hooks", "sounds", "state"]) await mkdir(join(target, dir));
-  for (const file of ["statusline-context.py", "hooks/tab-state.py", "sounds/play.sh"])
-    await writeFile(join(target, file), "old");
-  await copyFile(PAST, join(target, "settings.json"));
-
-  const run = await kit(target, ["install", "--replace"]);
-  expect(run.out).toContain("removed       hooks/tab-state.py");
-  expect(run.out).toContain("backup        settings.json.bak-");
-  expect(run.out).toContain("can fail one hook before it reloads");
-  const text = JSON.stringify(await settings(target));
-  expect(text).not.toMatch(/\.py|\.sh|SessionEnd|python3/);
-  expect(text).toContain('"args":["mine"]');
-  expect(text).toContain("--warn 150000");
-  expect(text).toContain("tab-state.mjs");
-  expect(await readdir(join(target, "hooks"))).toStrictEqual([
-    "precompact-kaizen.mjs",
-    "tab-state.mjs",
-  ]);
-
-  expect((await kit(target, ["uninstall"])).out).toContain("cleaned       settings.json");
-  expect(await settings(target)).toStrictEqual({
-    model: "opus",
+  const dir = join(target, ".claude");
+  await mkdir(dir);
+  const mine = { type: "command", command: "node", args: ["hooks/tab-state.mjs"] };
+  const before = {
+    permissions: { allow: ["Read"] },
+    statusLine: { type: "command", command: "my-status" },
     hooks: { Stop: [{ hooks: [mine] }] },
-  });
-  const left = await readdir(target);
-  // `xdg` holds the other target's throwaway config, isolated by the helper
-  expect(left.filter((name) => !name.startsWith("settings.json") && name !== "xdg")).toStrictEqual(
-    [],
-  );
-  expect(left.length).toBeGreaterThan(1);
+  };
+  await writeFile(join(dir, "settings.json"), "{}");
+  await writeFile(join(dir, "settings.local.json"), JSON.stringify(before));
+  const run = await kit(target, ["install", "--replace"]);
+  expect(run.code).toBe(0);
+  expect(run.out).toContain("backup        settings.local.json.bak-");
+  expect((await settings(target)).statusLine?.command).toBe("my-status");
+  expect((await kit(target, ["uninstall"])).out).toContain("cleaned       settings.local.json");
+  expect(await settings(target)).toStrictEqual(before);
+  expect(await readFile(join(dir, "settings.json"), "utf8")).toBe("{}");
   expect((await kit(target, ["uninstall"])).out).toContain("Nothing changed");
-  expect(await readdir(target)).toHaveLength(left.length);
   await cleanup(target);
 });

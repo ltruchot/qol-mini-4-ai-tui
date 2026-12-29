@@ -1,4 +1,4 @@
-# Project and user language server audit
+# Project language server audit
 
 `qol-mini harmonize` and `qol-mini harmonize check` include the read-only LSP
 inventory by default. It is advisory: an unavailable inventory yields `lspError`
@@ -6,14 +6,14 @@ without changing the repository verdict. `--only skills` skips it.
 `qol-mini harmonize --only lsp` and `qol-mini harmonize check --only lsp`
 run just this job, even without a project lock. Neither changes agent settings.
 
-It reads Claude Code's user settings, installed plugin records and the cached
+Only `--user-lsp` adds Claude Code's user settings, installed plugin records and the cached
 official marketplace manifest under `CLAUDE_CONFIG_DIR` (default `~/.claude`).
 The project files `.claude/settings.json` and `.claude/settings.local.json`
 override user flags. `enabled` requires a user registration or a matching
 project or local registration and an explicit enabled flag.
 `unknown` means the manifest does not identify a matching server command.
 
-The OpenCode column describes `lsp` in `$XDG_CONFIG_HOME/opencode/opencode.json`
+With `--user-lsp`, the OpenCode column also includes `lsp` in `$XDG_CONFIG_HOME/opencode/opencode.json`
 (default `~/.config/opencode/opencode.json`). `unset` means no declaration,
 `requested` means `true`, and `declared` matches a command by executable name
 or `mise exec -- <server>`. Root `opencode.json` and `.opencode/opencode.json`

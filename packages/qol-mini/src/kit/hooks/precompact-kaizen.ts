@@ -5,7 +5,6 @@
 //   precompact-kaizen.js                  hook mode, event JSON on stdin
 //   precompact-kaizen.js --marker         ... and move the tab marker with it
 //   precompact-kaizen.js --release        write the token for the current dir
-//   precompact-kaizen.js --token          print the token path, nothing else
 //   precompact-kaizen.js --after-compact  SessionStart `compact`: name TODO.md
 import { projectKaizen } from "../../../opencode/project.js";
 import { afterCompact } from "./after-compact.ts";
@@ -39,8 +38,11 @@ function gate(data: Payload | null): number {
 }
 
 if (args.has("--token")) out(tokenFor(process.cwd()));
-else if (args.has("--release")) out(`${RELEASED}\n${release(process.cwd())}`);
-else if (args.has("--after-compact")) {
+else if (args.has("--release")) {
+  const cwd = args.has("--npm") ? process.env["INIT_CWD"] : process.cwd();
+  if (cwd === undefined || cwd === "") throw new Error("Missing session directory");
+  out(`${RELEASED}\n${release(cwd)}`);
+} else if (args.has("--after-compact")) {
   const body = afterCompact(cwdOf(readPayloadOrNull() ?? {}));
   if (body !== null) emit(body);
 } else process.exitCode = gate(readPayloadOrNull());

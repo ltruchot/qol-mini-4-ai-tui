@@ -31,9 +31,10 @@ test("lSP alone skips project planning, lock and writes", async () => {
 
 test("invalid user settings do not block a repository plan", async () => {
   const root = await repo({ ".home/settings.json": "{", "CLAUDE.md": "rules" });
-  const result = await harm(root, ["--dry-run", "--json"]);
+  const result = await harm(root, ["--dry-run", "--json", "--user-lsp"]);
   expect(result.code).toBe(0);
   expect(JSON.parse(result.out)).toHaveProperty("lspError");
-  expect((await harm(root, ["--only", "lsp"])).code).not.toBe(0);
+  expect((await harm(root, ["--only", "lsp"])).code).toBe(0);
+  expect((await harm(root, ["--only", "lsp", "--user-lsp"])).code).not.toBe(0);
   await cleanup(root);
 });

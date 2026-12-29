@@ -4,6 +4,7 @@ import type { Answers } from "../core/types.ts";
 import { withSecrets } from "./local.ts";
 import { skillJob } from "./skill-job.ts";
 import { backupPath } from "./backup.ts";
+import { cacheRoot } from "./cache.ts";
 
 export function writeSkill(
   ctx: Ctx,
@@ -28,6 +29,7 @@ export function writeSkill(
 }
 
 export function removeSkill(ctx: Ctx, name: string): void {
+  cacheRoot(ctx.p.root, true);
   const local = withSecrets(ctx.local, name, {});
   ctx.lock = skillJob(ctx.p.root, "delete", {
     backup: backupPath(ctx.p, name),

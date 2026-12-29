@@ -1,7 +1,6 @@
 version: 1
 placeholders:
-  # Computed by the installer: in a project, `npx qol-mini@<pin> kaizen release`;
-  # in the global copy, the interpreter and the hook's absolute path
+  # The private npm script uses the project runtime.
   - name: RELEASE_COMMAND
     prompt: Command that releases /compact
   # Computed by the installer: the kit version the project release command pins

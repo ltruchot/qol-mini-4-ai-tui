@@ -7,10 +7,10 @@ both agents. One install wires both agents.
 
 | Command | Scope | Does |
 |---|---|---|
-| `qol-mini install` | global | hooks, status line, sounds, tab marker, project Kaizen gate, OpenCode plugin; no global skill installation or tracking |
+| `qol-mini install --project .` | project | hooks, status line, sounds, tab marker, Kaizen gate and OpenCode plugin; no user configuration writes |
 | `qol-mini skills install kaizen .` | project | `/kaizen` for both agents; preselected during interactive setup in a Git checkout |
 | `qol-mini skills install qa-pr ./my-project` | project | renders shared skills into `.agents/skills/` with links in `.claude/skills/`; merges local edits on update |
-| `qol-mini skills catalog sync` | user cache | refreshes approved third-party document revisions |
+| `qol-mini skills catalog sync` | project cache | refreshes approved third-party document revisions |
 | `qol-mini skills outdated ./one ./two --upstream` | projects | compares installed, approved and upstream revisions |
 | `qol-mini skills update --fleet ./one ./two --dry-run` | projects | previews updates to managed skills |
 | `qol-mini vitals ./my-project` | repo | audits the rules file and the skills as each agent loads them; reads only, exit 1 when a probe fails; `--fix` runs the `qol-mini` commands the findings name |
@@ -20,6 +20,7 @@ both agents. One install wires both agents.
 
 ```bash
 pnpm dlx qol-mini install
+pnpm dlx qol-mini skills install kaizen .
 pnpm dlx qol-mini --help
 ```
 

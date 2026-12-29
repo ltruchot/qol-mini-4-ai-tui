@@ -4,7 +4,7 @@ import { findRoot, type Paths, paths } from "../io/paths.ts";
 import type { ProjectOpts } from "./context.ts";
 
 // A named project is taken as given; without one, walk up from cwd to .git
-export function scope(opts: ProjectOpts, project: string | undefined): Paths {
+export function scope(opts: ProjectOpts, project?: string): Paths {
   if (project !== undefined) return paths(resolve(opts.cwd ?? process.cwd(), project));
   return paths(findRoot(opts.cwd ?? process.cwd()));
 }

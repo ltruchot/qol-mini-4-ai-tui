@@ -7,22 +7,19 @@ Sources: `packages/qol-mini/opencode/` (the plugin, shipped as-is) and
   runtime: OpenCode resolves `@opencode/plugin` at load, so nothing is built
   and the package gains no dependency. `fmt`, `lint` and the line law skip it;
   a test runs `node --check` on every face.
-- One feature set for both agents: the plugin reads the Claude Code `settings.json`
+- One feature set for both agents: the plugin reads the project `.claude/settings.local.json`
   (`configured()` in `opencode/shared.js`), never its own state. Turning a
   feature off unwires both. `installedState()` stays the only source.
-- The config dir resolves as OpenCode resolves it: `$XDG_CONFIG_HOME/opencode`
-  else `~/.config/opencode`. The tests isolate it through `XDG_CONFIG_HOME`.
-- `cli.json` accepts documented keys only: `attention.sound`,
-  `attention.sounds`, `terminal.title`. Never write another one.
+- Install in `.opencode/plugins/qol-mini/`. Never write user `cli.json`.
 - Orca owns notifications in its terminals. Skip audio subscriptions there.
   The plugin plays the shared WAVs elsewhere, via Windows on WSL with PowerShell
-  interop. Keep `attention.sound` false: it applies to every terminal. Even a silent file
+  interop. Suggest `attention.sound: false` as optional: it applies to every terminal. Even a silent file
   starts the native audio engine (OpenCode `bd15a6c2`, `packages/tui/src/audio.ts`).
   One completion per session and user message. Wait 800 ms after the last
   success, cancel on resume, and skip parents with running direct children.
   Claim the sound across plugin copies before launching a player.
-- Never install a global skill loader. Remove `commands/kaizen.md` only on an
-  exact match to the kit command. The gate and reminder require project Kaizen.
+- Never install a global skill loader. The project skill owns the local
+  `/kaizen` command. The gate and reminder require project Kaizen.
 - The tab marker writes the title sequence to `/dev/tty`: the TUI owns the
   screen, that is the only way out, and `terminal.title: false` keeps OpenCode
   from rewriting the title. Windows has no `/dev/tty`: no marker there, and no

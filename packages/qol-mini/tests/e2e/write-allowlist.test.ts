@@ -26,7 +26,7 @@ test("skill commands confine writes to project skills, .claude and the cache", a
   expect(touched.every(allowed)).toBe(true);
   expect(touched.some((p) => p.includes(".qm-work-"))).toBe(false);
   const cacheTop = await readdir(cache);
-  expect(cacheTop).toStrictEqual(["qol-mini"]);
+  expect(cacheTop).toStrictEqual([]);
   await cleanup(dir);
   await cleanup(cache);
 });

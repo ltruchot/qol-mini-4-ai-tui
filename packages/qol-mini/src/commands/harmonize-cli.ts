@@ -25,6 +25,7 @@ function harmonizeCli(): CAC {
   cli.option("--extract <sections>", "Move selected H2 sections (1,3-5) to AGENTS.reference.md");
   cli.option("--only <slices>", "Some of rules,perm,mcp,commands,agents,skills,lsp, default all");
   cli.option("--probe", "With --only lsp: start known PATH servers on temporary files");
+  cli.option("--user-lsp", "Also read user LSP declarations (optional, read-only)");
   cli.option("--languages <ids>", "With --only lsp: select languages, e.g. rust,typescript");
   for (const register of [run, check, undo, scan]) register(cli);
   cli.help();

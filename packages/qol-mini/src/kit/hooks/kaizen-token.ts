@@ -1,14 +1,19 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, realpathSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readdirSync,
+  realpathSync,
+  unlinkSync,
+  writeFileSync,
+  lstatSync,
+} from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { configDir } from "../../io/config-dir.ts";
+import { runtimeDir } from "../../../opencode/project.js";
 
-const STALE_MS = 7 * 24 * 3600 * 1000;
-// Current tokens, and names from past releases: swept, never honored
-const TOKENS = /^(kaizen-.*\.done|friction-.*\.(done|guard))$/;
+const TOKENS = /^kaizen-.*\.done$/;
 
-export function stateDir(): string {
-  return join(configDir(), "state");
+export function stateDir(cwd: string): string {
+  return join(runtimeDir(cwd), "state");
 }
 
 function real(dir: string): string {
@@ -19,29 +24,26 @@ function real(dir: string): string {
   }
 }
 
-// One token per working directory, not per session: the skill writes it from
-// a plain shell, and one project's review does not release another's.
 export function tokenFor(cwd: string): string {
   const path = real(cwd);
   const slug = basename(path).replaceAll(/[^A-Za-z0-9._-]/g, "-");
   const digest = createHash("sha1").update(path).digest("hex").slice(0, 8);
-  return join(stateDir(), `kaizen-${slug === "" ? "root" : slug}-${digest}.done`);
+  return join(stateDir(cwd), `kaizen-${slug === "" ? "root" : slug}-${digest}.done`);
 }
 
-// Drop tokens left behind by sessions that ended mid-review
-export function sweepStale(now: number): void {
-  for (const name of readdirSync(stateDir()).filter((n) => TOKENS.test(n))) {
-    const file = join(stateDir(), name);
-    if (now - statSync(file).mtimeMs > STALE_MS) unlinkSync(file);
+export function sweepStale(now: number, cwd: string): void {
+  for (const name of readdirSync(stateDir(cwd)).filter((n) => TOKENS.test(n))) {
+    const file = join(stateDir(cwd), name);
+    if (now - lstatSync(file).mtimeMs > 7 * 24 * 3600 * 1000) unlinkSync(file);
   }
 }
 
-// What a release prints, the token path on the next line
-export const RELEASED = "Kaizen recorded. /compact will now go through.";
+export const RELEASED = "Kaizen recorded. Verify the token path for this session.";
 
 export function release(cwd: string): string {
   const token = tokenFor(cwd);
-  mkdirSync(stateDir(), { recursive: true });
-  writeFileSync(token, "");
+  mkdirSync(stateDir(cwd), { recursive: true });
+  if (lstatSync(token, { throwIfNoEntry: false })?.isFile() === true) unlinkSync(token);
+  writeFileSync(token, "", { flag: "wx", mode: 0o600 });
   return token;
 }

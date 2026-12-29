@@ -13,17 +13,13 @@ export const YELLOW = "\u{1F7E1}";
 // Run `qol-mini <args>` in-process against throwaway config dirs: the Claude Code
 // one through CLAUDE_CONFIG_DIR, the OpenCode one through XDG_CONFIG_HOME.
 export async function kit(target: string, args: string[]): Promise<Run> {
-  const env = { CLAUDE_CONFIG_DIR: target, XDG_CONFIG_HOME: join(target, "xdg") };
-  const run = await capture(env, () => main(["node", "qol-mini", ...args]));
+  const env = { CLAUDE_CONFIG_DIR: join(target, "user"), XDG_CONFIG_HOME: join(target, "xdg") };
+  const run = await capture(env, () => main(["node", "qol-mini", ...args, "--project", target]));
   return { code: run.value, out: run.out };
 }
 
 // The OpenCode config dir kit() isolates
-export const openDir = (target: string): string => join(target, "xdg", "opencode");
-
-export async function readJson(dir: string, name: string): Promise<Record<string, unknown>> {
-  return JSON.parse(await readFile(join(dir, name), "utf8")) as Record<string, unknown>;
-}
+export const openDir = (target: string): string => join(target, ".opencode");
 
 export type Settings = {
   hooks?: Record<string, { matcher?: string; hooks: { command: string; args: string[] }[] }[]>;
@@ -32,7 +28,9 @@ export type Settings = {
 };
 
 export async function settings(target: string): Promise<Settings> {
-  return JSON.parse(await readFile(join(target, "settings.json"), "utf8")) as Settings;
+  return JSON.parse(
+    await readFile(join(target, ".claude/settings.local.json"), "utf8"),
+  ) as Settings;
 }
 
 export type Hooked = { code: number; out: string; err: string };

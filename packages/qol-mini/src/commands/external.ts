@@ -32,6 +32,6 @@ export async function external(ctx: Ctx, bank: Bank, pin: Pin): Promise<void> {
     }
   }
   info(`${name}: ${repository}@${sha} (${license})`);
-  const skill = validated(pin, await verified(pin));
+  const skill = validated(pin, await verified(ctx.p.root, pin));
   await addOne(ctx, { bank, pin, skill });
 }

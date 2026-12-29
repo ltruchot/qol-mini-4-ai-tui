@@ -9,7 +9,7 @@ never writes, except under `--fix`.
 | `qol-mini vitals [path]` | every gate on the repository, default the current directory |
 | `qol-mini vitals agents-md [path]` | the `agents-md` gate alone |
 | `qol-mini vitals skills [path]` | the `skills` gate alone |
-| `qol-mini vitals [gate] [path] --repo-only` | skip the user scope: parent directories and the home directory |
+| `qol-mini vitals [gate] [path] --repo-only` | project scope, also the default; the npm CLI skips `AM14`, `AM15` and `AM21` |
 | `qol-mini vitals [gate] [path] --json` | the reports as a JSON array, one object per gate |
 | `qol-mini vitals [gate] [path] --fix` | run the `qol-mini` commands the findings name, then audit again |
 | `qol-mini vitals [gate] [path] --fix --dry-run` | name those commands, run none |

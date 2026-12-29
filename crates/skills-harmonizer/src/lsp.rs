@@ -88,9 +88,9 @@ struct Config {
     open: Value,
 }
 
-fn declarations(dir: &Path, root: &Path) -> io::Result<Value> {
+fn declarations(dir: Option<&Path>, root: &Path) -> io::Result<Value> {
     let mut open = Value::Null;
-    for folder in [dir, root, &root.join(".opencode")] {
+    for folder in dir.into_iter().chain([root, &root.join(".opencode")]) {
         if folder.join("opencode.jsonc").try_exists()? {
             return Ok(json!("jsonc"));
         }
@@ -109,15 +109,26 @@ fn declarations(dir: &Path, root: &Path) -> io::Result<Value> {
 }
 
 impl Config {
-    fn load(root: &Path) -> io::Result<Self> {
+    fn load(root: &Path, user: bool) -> io::Result<Self> {
         let root = root.canonicalize()?;
+        if !user {
+            return Ok(Self {
+                project: read(&root.join(".claude/settings.json"))?,
+                local: read(&root.join(".claude/settings.local.json"))?,
+                open: declarations(None, &root)?,
+                settings: Value::Null,
+                market: Value::Null,
+                installed: Value::Null,
+                root,
+            });
+        }
         let home = env::home_dir().ok_or_else(|| io::Error::other("missing home"))?;
         let claude =
             env::var_os("CLAUDE_CONFIG_DIR").map_or_else(|| home.join(".claude"), PathBuf::from);
         let dir = env::var_os("XDG_CONFIG_HOME")
             .map_or_else(|| home.join(".config"), PathBuf::from)
             .join("opencode");
-        let open = declarations(&dir, &root)?;
+        let open = declarations(Some(&dir), &root)?;
         Ok(Self {
             project: read(&root.join(".claude/settings.json"))?,
             local: read(&root.join(".claude/settings.local.json"))?,
@@ -283,7 +294,7 @@ fn selected(input: &Value) -> io::Result<Vec<&'static Server>> {
 
 pub(super) fn run(root: &Path, input: &Value) -> io::Result<Value> {
     let servers = selected(input)?;
-    let config = Config::load(root)?;
+    let config = Config::load(root, input["user"] == true)?;
     let live = input["probe"] == true;
     let rows = servers
         .into_iter()
@@ -303,8 +314,7 @@ pub(super) fn run(root: &Path, input: &Value) -> io::Result<Value> {
 
 fn render(rows: &[Value]) -> Vec<String> {
     let mut lines = vec![
-        "LSP: project and user declarations, PATH. Test servers with harmonize --only lsp --probe."
-            .to_owned(),
+        "LSP: declarations and PATH. Test servers with harmonize --only lsp --probe.".to_owned(),
         format!(
             "{:<12} {:<16} {:<16} {:<18} SERVER",
             "LANGUAGE", "CLAUDE", "OPENCODE", "PROBE"

@@ -7,6 +7,9 @@ const fixtures = [
   "packages/qol-mini/tests/fixtures/**",
   "packages/qol-mini/skills/**",
   "packages/qol-mini/opencode/**",
+  ".opencode/plugins/qol-mini/**",
+  ".agents/skills/{kaizen,qa-pr,vp}/**",
+  ".claude/skills/{kaizen,qa-pr,vp}/**",
 ];
 
 export default defineConfig({

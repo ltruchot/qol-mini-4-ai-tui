@@ -61,7 +61,7 @@ qol-mini skills update --fleet ./one ./two
 qol-mini skills check ./one --frozen
 ```
 
-`catalog` reads the newer of the bundled index and the user cache. `sync`
+`catalog` reads the newer of the bundled index and the project cache. `sync`
 reads `catalog.json` from `ltruchot/qol-mini-4-ai-tui` on `main`, checks the
 schema and increasing revision, and replaces the cache atomically. No project
 changes. No npm release is needed for an approval. A failed sync leaves the
@@ -131,7 +131,8 @@ skipIfExists:
 - A value holding `${CLAUDE_` is refused.
 - `RELEASE_COMMAND` and `QOL_MINI_VERSION` are computed by the kit. `QOL_MINI_VERSION` is the
   kit version at install or update; `check --frozen` reads it from the lock. `RELEASE_COMMAND`
-  is `npx qol-mini@<QOL_MINI_VERSION> kaizen release`: a committed copy names no machine path.
+  is `npm --prefix .claude/qol-mini run release`. Run `qol-mini install` in each
+  checkout to provide the offline script. The session directory comes from `INIT_CWD`.
 
 ## Files
 
@@ -141,8 +142,8 @@ skipIfExists:
 | `.claude/skills/<name>` | relative link to the shared skill, or private directory for secret renders | links only |
 | `.claude/qol-mini.lock.json` | per skill: template hash, rendered hash, one hash per file, public answers | yes |
 | `.claude/qol-mini.local.json` | secret answers, mode 0600 | no; the installer adds it to `.claude/.gitignore`, with the skill directory |
-| `~/.cache/qol-mini/templates/` | templates as installed, the base of the merge | — |
-| `~/.cache/qol-mini/backup/` | the previous state of each skill, one slot | — |
+| `.claude/.qol-mini-cache/templates/` | templates as installed, the base of the merge | no |
+| `.claude/.qol-mini-cache/backup/` | the previous state of each skill, one slot | no |
 
 `harmonize` shares project skills without taking ownership. See [shared skills](harmonize.md#shared-skills).
 The `skills` commands leave directories outside the lock in either root alone

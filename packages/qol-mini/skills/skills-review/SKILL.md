@@ -18,6 +18,8 @@ npx qol-mini@{{QOL_MINI_VERSION}} vitals skills <repo> --repo-only
 ```
 
 Review only project skills. Skip links that resolve outside the repository.
+If the project restricts npm, run the pinned command from a separate working
+directory with an absolute repository path. Respect package-manager restrictions.
 
 Quote the output verbatim, every line. A `fail` comes before any content review: when
 `SK06` (frontmatter YAML rejects), `SK07` (no description), `SK10` (a name an agent

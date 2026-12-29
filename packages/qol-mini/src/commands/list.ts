@@ -23,7 +23,7 @@ function format(rows: Row[]): string[] {
 
 export async function runList(project: string | undefined, opts: ProjectOpts): Promise<void> {
   const ctx = await loadContext(opts, project);
-  const rows = await listRows(ctx, await loadBank());
+  const rows = await listRows(ctx, await loadBank(ctx.p.root));
   if (ctx.json) {
     print([JSON.stringify(rows, null, 2)]);
     return;

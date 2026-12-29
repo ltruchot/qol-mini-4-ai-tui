@@ -16,9 +16,9 @@ gate's exit code or score.
 npx qol-mini@{{QOL_MINI_VERSION}} vitals agents-md <repo>         # or: pnpm dlx qol-mini@{{QOL_MINI_VERSION}} vitals agents-md <repo>
 ```
 
-Run it without `--repo-only`: the user-scope probes (`AM14`, `AM15`, `AM21`) find
-instruction files in the parent directories and the managed `CLAUDE.md`, which change what
-the agents read in every session here.
+Keep the audit inside the selected project. If the project restricts npm, run the
+pinned command from a separate working directory with an absolute repository path.
+Respect package-manager restrictions and report any unavailable probes.
 
 Quote the output verbatim, every line. A `fail` comes before any content review: when
 `AM01` (no `AGENTS.md`), `AM02`/`AM03` (a `CLAUDE.md` that shadows it), or `AM09` (a nested
@@ -45,8 +45,7 @@ line belongs.
 
 Read the rules file in full, then every file it imports (`@path`) or names as required
 reading (ADR index, `TODO.md`, docs). Then read every file of the cascade: each path that
-`AM13` lists (nested `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`) and each path that `AM14`
-or `AM15` reports above the repository — ask before reading outside the repository. List the project's skills (`.claude/skills/`,
+`AM13` lists (nested `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`). List the project's skills (`.claude/skills/`,
 `.opencode/skills/`, `.agents/skills/`) and skim their descriptions. Look at the repo
 itself — manifest, scripts, CI, layout — to check the commands and paths that the file
 names.

@@ -29,7 +29,7 @@ test("one marker per event, exec form, and the delivered hooks run alone", async
   const env = { env: { CLAUDE_CONFIG_DIR: target } };
   expect((await hook(script(data, "PreCompact"), [], event, env)).code).toBe(0);
   expect((await hook(script(data, "Stop"), ["done"], event, env)).code).toBe(0);
-  const line = await hook(join(target, "statusline-context.mjs"), [], event);
+  const line = await hook(join(target, ".claude/qol-mini/statusline-context.mjs"), [], event);
   expect(line.out).toContain("/200k");
   await cleanup(target);
 });

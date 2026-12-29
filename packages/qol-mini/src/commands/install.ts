@@ -13,7 +13,7 @@ export async function runInstall(args: string[], opts: ProjectOpts): Promise<voi
   const { names, project } = splitArgs(args);
   const ctx = await loadContext(opts, project);
   if (!ctx.json) info(`Skills are project-only. Target: ${ctx.p.root}`);
-  const bank = await loadBank();
+  const bank = await loadBank(ctx.p.root);
   const before = managedNames(ctx.lock);
   for (const name of await pickSkills(ctx, bank, names)) {
     await installOne(ctx, bank, name);

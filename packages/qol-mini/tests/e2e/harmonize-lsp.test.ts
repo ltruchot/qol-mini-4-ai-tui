@@ -19,7 +19,8 @@ test("global LSP declarations are separate from binary availability", async () =
   const env = { CLAUDE_CONFIG_DIR: root, XDG_CONFIG_HOME: root, PATH: join(root, "empty") };
   const run = (...args: string[]): Promise<{ value: number; out: string }> =>
     capture(env, () => main(["node", "qol-mini", "harmonize", root, "--only", "lsp", ...args]));
-  const result = await run("--json");
+  expect((await run("--json")).out).not.toContain('"claude":"enabled"');
+  const result = await run("--json", "--user-lsp");
   expect(result.value).toBe(0);
   expect(JSON.parse(result.out)).toMatchObject({
     written: false,
@@ -35,7 +36,7 @@ test("global LSP declarations are separate from binary availability", async () =
     },
   });
   expect(result.out).toContain('"opencode":"disabled"');
-  expect((await run("--probe")).value).toBe(1);
+  expect((await run("--probe", "--user-lsp")).value).toBe(1);
   expect((await run("--languages", "rust", "--probe")).value).toBe(1);
   expect((await run("--languages", "typo")).value).not.toBe(0);
   expect((await run("--probe", "--dry-run")).value).not.toBe(0);

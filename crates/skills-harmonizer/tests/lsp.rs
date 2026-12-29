@@ -16,7 +16,7 @@ use std::{
 use tempfile::tempdir;
 
 fn audit(root: &Path, probe: bool, exit: i32) -> Value {
-    request(root, &json!({"job":"lsp","probe":probe}), exit)
+    request(root, &json!({"job":"lsp","user":true,"probe":probe}), exit)
 }
 
 fn request(root: &Path, payload: &Value, exit: i32) -> Value {
@@ -53,7 +53,7 @@ fn selected_servers_use_only_matching_project_registrations() {
         r#"{"lsp":{"rust":{"command":["mise","exec","--","rust-analyzer"]}}}"#,
     )
     .unwrap();
-    let query = json!({"job":"lsp","languages":"rust,typescript","probe":true});
+    let query = json!({"job":"lsp","user":true,"languages":"rust,typescript","probe":true});
     for (project, state) in [
         (root.join("other"), "unregistered"),
         (root.clone(), "enabled"),

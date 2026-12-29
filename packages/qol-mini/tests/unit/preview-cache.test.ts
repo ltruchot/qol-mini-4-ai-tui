@@ -20,9 +20,9 @@ test("preview and diff cap, template cache round trip", async () => {
   expect(plan.join("\n")).toContain("+ y");
   const cache = await tmpDir("qol-mini-tc-");
   process.env["XDG_CACHE_HOME"] = cache;
-  expect(await getTemplate("h")).toBeNull();
-  await putTemplate("h", disk);
-  expect((await getTemplate("h"))?.get("a.md")?.bytes.toString()).toBe("x\n");
+  expect(await getTemplate(cache, "h")).toBeNull();
+  await putTemplate(cache, "h", disk);
+  expect((await getTemplate(cache, "h"))?.get("a.md")?.bytes.toString()).toBe("x\n");
   delete process.env["XDG_CACHE_HOME"];
   await cleanup(cache);
 });
