@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { appendFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
@@ -9,7 +9,7 @@ test("the opencode target: created, idempotent, refused when edited, --replace r
   const target = await tmpDir();
   const dir = openDir(target);
   const first = await kit(target, ["install", "--tab-state"]);
-  expect(first.out).toContain(`Installing into ${dir}`);
+  expect(first.out).toContain(`Installing into ${realpathSync(dir)}`);
   expect(first.out).toContain("created       plugins/qol-mini/index.js");
   expect(first.out).not.toContain("commands/kaizen.md");
   expect(existsSync(join(dir, "cli.json"))).toBe(false);
