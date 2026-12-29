@@ -16,7 +16,8 @@ git tag v<version> && git push origin v<version>
 | setup with `cache: false` | a restored cache can hold what an untrusted run wrote; this job holds the right to publish |
 | tag must equal the version in `packages/qol-mini/package.json` | a tag cannot publish another version |
 | the Rust toolchain of `mise.toml`, `cargo xtask check`, `vp run wasm` | the gates shipped in `wasm/` are built from the tagged commit, after their own chain passed |
-| `vp run native` on six runners, artifact merge, `chmod 755`, `QOL_MINI_ALL_TARGETS=1 vp run packcheck` | ship executable x64 and arm64 jobs for Linux, macOS and Windows from the same tag |
+| `vp run native` on five runners, artifact merge, `chmod 755`, `QOL_MINI_ALL_TARGETS=1 vp run packcheck` | ship six executables from the same tag; macOS Intel builds both Darwin targets and verifies each with `lipo` |
+| successful `test` push on `main` for the tag SHA | the macOS ARM64 runner exercises the suite and install cycle once; tags run only `release` |
 | the gates of `ready` | nothing unchecked reaches npm |
 | `vp pm pack`, then `npm publish` of the tarball | pnpm resolves the `catalog:` versions when it packs; `npm publish` of the directory would ship them unresolved |
 | trusted publishing | no npm token stored in the repository; configure it once: `npm trust github qol-mini --file release.yml --repo ltruchot/qol-mini-4-ai-tui --env release --allow-publish` |
@@ -37,7 +38,7 @@ registry serves a new version minutes later.
 
 ## By hand
 
-Collect all six native artifacts from the same tagged build in
+Collect all six native executables from the same tagged build in
 `packages/qol-mini/native/`. From the root, run `chmod 755 packages/qol-mini/native/*`,
 `vp run ready` and `QOL_MINI_ALL_TARGETS=1 vp run packcheck` on Linux x64.
 Stop if any target is missing.

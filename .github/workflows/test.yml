@@ -3,7 +3,10 @@
 # the only place the macOS and Windows paths run. Audio and the editor are not
 # exercised: nothing plays a sound on a runner.
 name: test
-on: [push, pull_request]
+on:
+  push:
+    branches: ["**"]
+  pull_request:
 # A branch push and its pull request share a group: the later run cancels the
 # earlier one. Runs on main are never cancelled.
 concurrency:
@@ -49,10 +52,15 @@ jobs:
       - run: vp run wasm
       - run: vp run native
       - run: vp check
+        if: matrix.os == 'ubuntu-latest' && matrix.node == ''
       - run: vp run lines
+        if: matrix.os == 'ubuntu-latest' && matrix.node == ''
+      # Global test setup builds the CLI once for this runner.
       - run: vp run -r test
-      - run: vp run -r build
       - run: vp run packcheck
+        if: matrix.node == ''
+      - uses: ./.github/actions/install-cycle
+        if: matrix.node == ''
   # The suite holds POSIX assumptions (file mode 0600, absolute paths written
   # with /): its result is reported and does not fail the workflow.
   test-windows:
@@ -73,16 +81,10 @@ jobs:
       - run: vp run native
       - run: vp run -r test
   install-cycle:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    # Keep Windows installation blocking even when the POSIX suite fails.
+    runs-on: windows-latest
     permissions:
       contents: read
-    env:
-      CLAUDE_CONFIG_DIR: ${{ github.workspace }}/claude-config
-      XDG_CACHE_HOME: ${{ github.workspace }}/cache
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
@@ -94,16 +96,4 @@ jobs:
       - run: vp run wasm
       - run: vp run native
       - run: vp run -r build
-      - run: mkdir project
-      - run: node packages/qol-mini/dist/cli.js install --project ./project --tab-state --warn 120000
-      - run: node packages/qol-mini/dist/cli.js install --project ./project --replace # keeps what is installed
-      - run: node scripts/cycle.ts
-      - run: node packages/qol-mini/dist/cli.js skills install npm-vulnerability-check ./project
-      - run: node packages/qol-mini/dist/cli.js skills check ./project
-      # The same modules on every OS: repository scope, then with the home directory
-      - run: node packages/qol-mini/dist/cli.js vitals skills ./project --repo-only
-      - run: node packages/qol-mini/dist/cli.js vitals skills ./project
-      # The captured path: the report read back from the gate's stdout
-      - run: node packages/qol-mini/dist/cli.js vitals skills ./project --repo-only --json
-      - run: node packages/qol-mini/dist/cli.js uninstall --project ./project
-      - run: node scripts/cycle.ts --uninstalled
+      - uses: ./.github/actions/install-cycle

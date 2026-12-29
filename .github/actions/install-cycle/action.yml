@@ -1,0 +1,19 @@
+name: Project install cycle
+description: Exercise the built package in a disposable checkout.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        mkdir project
+        cli() { node packages/qol-mini/dist/cli.js "$@"; }
+        cli install --project ./project --tab-state --warn 120000
+        cli install --project ./project --replace
+        node scripts/cycle.ts
+        cli skills install npm-vulnerability-check ./project
+        cli skills check ./project
+        cli vitals skills ./project
+        cli vitals skills ./project --repo-only --json
+        cli uninstall --project ./project
+        node scripts/cycle.ts --uninstalled

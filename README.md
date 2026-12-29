@@ -507,9 +507,9 @@ vp run ready      # Rust checks, WASI and native builds, format, lint, types, li
 | CI job (`.github/workflows/test.yml`) | Runs on | Checks |
 |---|---|---|
 | `vitals` | Linux | `cargo xtask check`: format, clippy, tests, docs, cargo-deny, container tests, 90% branch coverage |
-| `ready` | Linux, macOS; Linux under Node 22.18.0 | WASI and native builds, then the TypeScript gates of `vp run ready` |
+| `ready` | Linux, macOS ARM64; Linux under Node 22.18.0 | WASI and native builds, tests; static checks on Linux; pack and install cycle on default Node |
 | `test-windows` | Windows | `vp run -r test`; reported, not gating |
-| `install-cycle` | Linux, macOS, Windows | the built CLI on a real runner: install, update with `--replace`, a delivered hook run alone, a skill installed and checked, `vitals skills` on that project, uninstall leaving `settings.json` empty |
+| `install-cycle` | Windows | blocking install, update, standalone hook, skill checks, `vitals skills` and uninstall; same steps in Linux and macOS `ready` |
 
 Release: [docs/release.md](docs/release.md).
 

@@ -1,7 +1,13 @@
 # CI
 
-`.github/workflows/test.yml` runs on every push and pull request. A push is done when its
+`.github/workflows/test.yml` runs on branch pushes and pull requests. A push is done when its
 `test` run is green: `gh run watch <id> --exit-status`.
+
+The Linux and macOS `ready` jobs reuse the test build for the install cycle.
+Windows runs the cycle separately so its result stays blocking. The Node floor
+job tests compatibility. Linux runs static checks once. Release tags use the
+successful `main` run for the same SHA. `gh workflow run release.yml --ref main`
+checks the five native builds and six executables without publishing.
 
 | Case | Do |
 |---|---|
