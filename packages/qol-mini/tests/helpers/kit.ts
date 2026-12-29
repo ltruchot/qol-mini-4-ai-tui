@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { execa } from "execa";
 import { main } from "../../src/app.ts";
 import { capture } from "./capture.ts";
@@ -42,7 +42,7 @@ export async function hook(
   input: string,
   opts: { env?: Record<string, string>; cwd?: string } = {},
 ): Promise<Hooked> {
-  const file = script.includes("/") ? script : join(HOOKS, `${script}.ts`);
+  const file = isAbsolute(script) ? script : join(HOOKS, `${script}.ts`);
   const run = await execa("node", [file, ...args], { input, reject: false, ...opts });
   return { code: run.exitCode ?? -1, out: run.stdout, err: run.stderr };
 }
