@@ -1,5 +1,6 @@
 import { exists } from "../../src/io/fs.ts";
 import { join } from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import { expect, test } from "vite-plus/test";
 import { harm, repo } from "../helpers/harmony.ts";
 import { cleanup } from "../helpers/tmp.ts";
@@ -40,6 +41,6 @@ test("check reports pending rules without a lock", async () => {
   const run = await harm(dir, ["check"]);
   expect(run.code).toBe(1);
   expect(run.out).toContain("not harmonized");
-  expect(run.out).toContain("CLAUDE.md: update available");
+  expect(stripVTControlCharacters(run.out)).toContain("CLAUDE.md: update available");
   await cleanup(dir);
 });
