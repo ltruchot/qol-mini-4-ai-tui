@@ -12,7 +12,7 @@ Claude Code 2.1.277 and later, OpenCode 2.1 and later.
 | `qol-mini harmonize <project> --dry-run` | show the plan, write nothing |
 | `qol-mini harmonize <project> --only <slices>` | `rules`, `perm`, `mcp`, `commands`, `agents`, `skills`, `lsp`, comma-separated |
 | `qol-mini harmonize --only lsp` | [Project and user LSP inventory](lsp.md), included by default in run and check; add `--probe` for live diagnostics |
-| `qol-mini harmonize check <project>` | exit 0 in sync, 1 missing lock or pending update, 2 conflict or generated file edited or missing |
+| `qol-mini harmonize check <project>` | exit 0 in sync, 1 pending update, 2 conflict or generated file edited or missing |
 | `qol-mini harmonize undo <project>` | put the repo back, from the lock and the backups; `--dry-run` lists the steps |
 | `qol-mini harmonize scan <roots...>` | list repos to harmonize under each root, write nothing |
 
@@ -180,7 +180,9 @@ any moves. Later edits block this replay unless `--replace` is explicit.
 
 ## Switching agents
 
-`check` runs the conversion plan without writing. New permissions, agents and
+`check` runs the conversion plan without writing. Without a `harmonize` section
+in the lock, an empty plan with no conflicts passes. Pending conversions and
+conflicts still appear in the report. New permissions, agents and
 commands can require updates even when every locked file matches. Invalid YAML
 in a selected source blocks the run. The conflict names the file and line.
 

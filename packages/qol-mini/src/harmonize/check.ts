@@ -8,10 +8,11 @@ export type Row = { path: string; status: Status };
 
 export function checkHarmony(
   root: string,
-  harmony: Harmony,
+  harmony: Harmony | undefined,
   preview: Plan,
 ): { rows: Row[]; worst: ExitCode } {
-  const rows = skillJob(root, "check", { ...harmony, state: preview.state });
+  const rows: Row[] =
+    harmony === undefined ? [] : skillJob(root, "check", { ...harmony, state: preview.state });
   const pending = [
     ...preview.intents.map((intent) => intent.path),
     ...preview.files.map((file) => file.rel),

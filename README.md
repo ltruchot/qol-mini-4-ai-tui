@@ -195,7 +195,7 @@ qol-mini harmonize /path/to/my-project --dry-run
 qol-mini harmonize /path/to/my-project --only rules   # one slice first
 qol-mini harmonize /path/to/my-project --references --dry-run
 qol-mini harmonize /path/to/my-project --extract 2-4,7 --reflow --dry-run
-qol-mini harmonize check /path/to/my-project  # 0 in sync, 1 update or missing lock, 2 drift or conflict
+qol-mini harmonize check /path/to/my-project  # 0 in sync, 1 pending update, 2 drift or conflict
 qol-mini harmonize undo /path/to/my-project --dry-run
 qol-mini harmonize scan ~/workspace          # list repos, write nothing
 ```

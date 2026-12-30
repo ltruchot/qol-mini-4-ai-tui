@@ -28,6 +28,9 @@ test("a stale staged glob blocks sharing and fails check after migration", async
   const blocked = await harm(project, ["--only", "skills"]);
   expect(blocked.code).not.toBe(0);
   expect(blocked.out).toContain("lefthook.yml:1");
+  const check = await harm(project, ["check", "--json"]);
+  expect(check.code).toBe(2);
+  expect(JSON.parse(check.out)).toMatchObject({ harmonized: false, exit: 2 });
   expect(existsSync(join(project, ".agents"))).toBe(false);
   await writeFile(hook, 'glob: ".agents/skills/**/*.md"');
   expect((await harm(project, ["--only", "skills"])).code).toBe(0);

@@ -12,7 +12,7 @@ import { skillJob } from "../io/skill-job.ts";
 const paint = (s: Status): string =>
   s === "ok" ? pc.green(STATUS_LABEL[s]) : pc.red(STATUS_LABEL[s]);
 
-// Exit 0 ok, 1 a source changed, 2 a file we wrote was edited or went missing
+// Exit 0 in sync, 1 pending conversion, 2 conflict or drift.
 export async function runCheck(project: string | undefined, opts: HOpts): Promise<number> {
   const inventory = auditLsp(opts, optsOf(opts).only, project);
   if (typeof inventory === "number") return inventory;
@@ -22,26 +22,16 @@ export async function runCheck(project: string | undefined, opts: HOpts): Promis
   const warnings = skillJob(ctx.root, "portability", ctx.lock.harmonize ?? {});
   warnings.push(...preview.warnings);
   if (!ctx.json) for (const warning of warnings) print([`warning: ${warning}`]);
-  if (ctx.lock.harmonize === undefined) {
-    if (ctx.json)
-      print([JSON.stringify({ harmonized: false, warnings, conflicts, exit: 1, ...inventory })]);
-    else {
-      intro("qol-mini harmonize check");
-      for (const issue of conflicts) print([issue]);
-      outro(pc.red("not harmonized: run qol-mini harmonize"));
-    }
-    return 1;
-  }
   const { rows, worst } = checkHarmony(ctx.root, ctx.lock.harmonize, preview);
+  const harmonized = ctx.lock.harmonize !== undefined || worst === 0;
   if (ctx.json) {
-    print([
-      JSON.stringify({ harmonized: true, rows, exit: worst, warnings, conflicts, ...inventory }),
-    ]);
+    print([JSON.stringify({ harmonized, rows, exit: worst, warnings, conflicts, ...inventory })]);
     return worst;
   }
   intro("qol-mini harmonize check");
   for (const row of rows) print([`${row.path}: ${paint(row.status)}`]);
-  outro(worst === 0 ? pc.green("layout in sync") : pc.red(`exit ${worst}`));
+  if (!harmonized && worst === 1) outro(pc.red("not harmonized: run qol-mini harmonize"));
+  else outro(worst === 0 ? pc.green("layout in sync") : pc.red(`exit ${worst}`));
   return worst;
 }
 
